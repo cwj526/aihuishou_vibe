@@ -286,7 +286,6 @@ function AppShell() {
     activate(turn);
     pending.current = setTimeout(() => {
       B(false);
-      go(1);
     }, 580);
   }
   function activate(t: Proposal) {
@@ -743,12 +742,12 @@ function AppShell() {
           </section>
         ) : (
           <>
-            {["我的用餐排行", "我的忌口", "饮食习惯", "午餐预算"].map(
-              (s, i) => (
+            {["我的忌口", "饮食习惯", "午餐预算", "我的用餐排行"].map(
+              (s) => (
                 <section key={s}>
                   <h2>
                     {s}
-                    {i === 0 && (
+                    {s === "我的用餐排行" && (
                       <button
                         className="right"
                         onClick={() => {
@@ -766,17 +765,17 @@ function AppShell() {
                         <ChevronRight />
                       </button>
                     )}
-                    {[1, 2].includes(i) && (
+                    {(s === "我的忌口" || s === "饮食习惯") && (
                       <button className="right" onClick={() => edit(s)}>
                         编辑
                       </button>
                     )}
                   </h2>
-                  {i === 0 ? (
+                  {s === "我的用餐排行" ? (
                     <>
                       <Ranking limit={3} />
                     </>
-                  ) : i === 3 ? (
+                  ) : s === "午餐预算" ? (
                     <>
                       <strong className="money">{budget}</strong> 元 / 餐左右
                       <input
@@ -795,25 +794,25 @@ function AppShell() {
                     </>
                   ) : (
                     <>
-                      {i === 2 && (
+                      {s === "饮食习惯" && (
                         <h4 className="noted-title">已备注的饮食习惯</h4>
                       )}
-                      {(i === 1 ? ban : habit).map((x) =>
+                      {(s === "我的忌口" ? ban : habit).map((x) =>
                         btn(
                           x + " ×",
                           () =>
-                            i === 1
+                            s === "我的忌口"
                               ? X(ban.filter((k) => k !== x))
                               : H(habit.filter((k) => k !== x)),
                           "tag",
                         ),
                       )}
-                      {i === 2 && habit.some((x) => !habits.includes(x)) && (
+                      {s === "饮食习惯" && habit.some((x) => !habits.includes(x)) && (
                         <p>
                           <small>自定义备注已记录，仅预设习惯参与排序。</small>
                         </p>
                       )}
-                      {i === 2 && (
+                      {s === "饮食习惯" && (
                         <div className="habit-insights">
                           <h4>
                             <Sparkles /> 根据你近期饮食总结：
@@ -1025,17 +1024,16 @@ function AppShell() {
                 {modal === "分类" && (
                   <>
                     <h4>菜品分类</h4>
-                    {[
+                    <div className="cuisine-options">{[
                       "全部",
                       "中餐",
                       "粉面",
                       "日料",
                       "西餐",
                       "轻食",
-                      "韩餐",
                     ].map((c) =>
                       btn(c, () => D({ ...d, c }), d.c === c ? "yellow" : ""),
-                    )}
+                    )}</div>
                   </>
                 )}
                 {modal === "排序" && (
