@@ -52,3 +52,23 @@
 .mt-foot b {background:#ffe339;border-radius:50%;width:39px;height:39px;display:grid;place-items:center}
 .mt-foot span {display:grid;justify-items:center;gap:2px;font-size:11px;color:#555}
 .mt-foot svg {width:22px;height:22px}
+
+.mt-lunch-entry {position:relative;isolation:isolate}
+.mt-lunch-entry::before {
+  content:"";position:absolute;z-index:-1;top:-2px;left:50%;
+  width:58px;height:58px;transform:translateX(-50%);
+  border-radius:20px;background:#fff1a6;
+  box-shadow:0 0 0 1px #ffd86a,0 0 12px 3px #ffce5570;
+  pointer-events:none;
+}
+.mt-lunch-entry img {border-radius:18px;mix-blend-mode:multiply}
+.mt-lunch-entry span {
+  border-radius:12px;padding:0 8px;background:#ffdf57;
+  color:#483000;font-weight:700;position:relative;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mt-lunch-entry::before {animation:lunch-glow 1.65s ease-in-out 2}
+  @keyframes lunch-glow {
+    50% {transform:translateX(-50%) scale(1.07);box-shadow:0 0 0 1px #ffc64a,0 0 14px 4px #ffc64299}
+  }
+}

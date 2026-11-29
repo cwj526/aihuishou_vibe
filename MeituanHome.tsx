@@ -17,7 +17,7 @@ export function MeituanHome({onEnter, offset}: {onEnter:()=>void; offset:RefObje
     <div className="mt-scroll" ref={scroll} onScroll={e=>{offset.current=e.currentTarget.scrollTop}}>
       <div className="mt-categories">{categories.map((name,i)=>{
         const content=<>{picture('category'+i)}{name}</>;
-        return i===1?<button key={name} onClick={onEnter}>{content}</button>:<div key={name}>{content}</div>;
+        return i===1?<button className="mt-lunch-entry" key={name} onClick={onEnter}>{picture("category1")}<span>{name}</span></button>:<div key={name}>{content}</div>;
       })}<span className="mt-dots" aria-hidden="true"/></div>
       <div className="mt-deals"><div className="mt-dealhead"><b>神抢手</b><span>品质精选省心价</span><small>更多 <ChevronRight/></small></div>
         <div className="mt-grid">{meals.slice(0,4).map(m=><div className="mt-deal" key={m.i}><img src={m.image} alt=""/><div><b>{m.name}</b><div>{m.shop}</div><strong>¥{m.p.toFixed(1)}</strong></div></div>)}</div>
