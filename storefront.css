@@ -55,8 +55,8 @@
 
 .mt-lunch-entry {position:relative;isolation:isolate}
 .mt-lunch-entry::before {
-  content:"";position:absolute;z-index:-1;top:-2px;left:50%;
-  width:58px;height:58px;transform:translateX(-50%);
+  content:"";position:absolute;z-index:-1;top:-5px;left:50%;
+  width:64px;height:64px;transform:translateX(-50%);
   border-radius:20px;background:#fff1a6;
   box-shadow:0 0 0 2px #ffbe36,0 0 9px 3px #ffba3666;
   pointer-events:none;
@@ -65,6 +65,6 @@
 @media (prefers-reduced-motion:no-preference) {
   .mt-lunch-entry::before {animation:lunch-glow 2.2s ease-in-out infinite}
   @keyframes lunch-glow {
-    50% {transform:translateX(-50%) scale(1.06);box-shadow:0 0 0 2px #ffac17,0 0 0 5px #ffda634d,0 0 15px 5px #ffc435aa}
+    50% {transform:translateX(-50%) scale(1.06);box-shadow:0 0 0 2px #ffac17,0 0 0 5px #ffda634d,0 0 17px 6px #ffc435aa}
   }
 }
