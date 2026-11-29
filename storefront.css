@@ -62,10 +62,6 @@
   pointer-events:none;
 }
 .mt-lunch-entry img {border-radius:18px;mix-blend-mode:multiply}
-.mt-lunch-entry span {
-  border-radius:12px;padding:0 8px;background:#382600;
-  color:#ffec8b;font-weight:700;position:relative;
-}
 @media (prefers-reduced-motion:no-preference) {
   .mt-lunch-entry::before {animation:lunch-glow 2.2s ease-in-out infinite}
   @keyframes lunch-glow {
