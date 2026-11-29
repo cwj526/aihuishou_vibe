@@ -1,0 +1,54 @@
+.device-screen:has(.mt-home), .device-screen:has(.mt-home) .device-status {background:#ffe334}
+.mt-home {color:#191919;background:#ffe334;line-height:1.35}
+.mt-top {height:38px;flex:none;display:flex;justify-content:center;align-items:center;gap:24px;position:relative;font-size:19px}
+.mt-top span {position:absolute;left:10px;font-weight:600;display:flex;align-items:center;gap:4px}
+.mt-top b {position:relative}
+.mt-top b::after {content:"";position:absolute;width:17px;height:2px;background:#171717;bottom:-3px;left:50%;transform:translateX(-50%);border-radius:2px}
+.mt-top em {font-style:normal;color:#756627}
+.mt-search {padding:5px 12px 7px}
+.mt-search>div {display:flex;align-items:center;gap:7px;height:33px;padding:2px 3px 2px 14px;background:white;border-radius:30px;color:#5e605c;font-weight:600}
+.mt-search strong {margin-left:auto;color:#171717;background:#ffdc00;border-radius:20px;padding:4px 14px}
+.mt-scroll {min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;background:#f5f5f7;border-radius:20px 20px 0 0}
+.mt-categories {display:grid;grid-template-columns:repeat(5,1fr);align-items:end;row-gap:10px;background:#fff;padding:12px 9px 6px}
+.mt-categories>div,.mt-categories button,.mt-benefits>div {display:flex;align-items:center;flex-direction:column;gap:2px;font-size:12px;white-space:nowrap}
+.mt-categories button {background:none;padding:0}
+.mt-categories img {width:54px;height:54px;object-fit:contain}
+.mt-categories>div:nth-child(n+6) img {width:36px;height:36px}
+.mt-dots {grid-column:1/-1;justify-self:center;width:12px;height:4px;border-radius:4px;background:#ffda00;position:relative;margin-right:8px}
+.mt-dots::after {content:"";position:absolute;left:15px;width:4px;height:4px;border-radius:4px;background:#ccc}
+.mt-deals,.mt-offer {margin:7px 8px;background:#fff;border-radius:12px;padding:8px 10px}
+.mt-dealhead,.mt-offerhead,.mt-deal,.mt-meta,.mt-price {display:flex;align-items:center}
+.mt-dealhead {gap:5px;margin-bottom:8px}
+.mt-dealhead>b,.mt-offerhead b {font-size:18px}
+.mt-dealhead>span,.mt-deal small {font-size:11px;color:#a76826}
+.mt-dealhead>span {background:#fff7e9;padding:1px 4px}
+.mt-dealhead>small {margin-left:auto;color:#666}
+.mt-dealhead svg {width:13px}
+.mt-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mt-deal {gap:6px;line-height:1.5}
+.mt-deal img {width:30%;aspect-ratio:1;border-radius:6px}
+.mt-deal>div {min-width:0;font-size:12px}
+.mt-deal b,.mt-deal>div>div {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-deal strong {color:#ef3828;font-size:16px}
+.mt-offerhead,.mt-benefits {background:#fff}
+.mt-offerhead {gap:6px;border-radius:15px 15px 0 0;padding:0 0 0 0}
+.mt-offerhead>span {font-size:17px;font-weight:700;color:#877e72;background:#fff8ef;padding:10px 15px;border-radius:14px 0}
+.mt-offerhead small {color:#d94a34;border:1px solid #e8a79d;border-radius:4px;padding:0 4px;font-size:11px}
+.mt-benefits {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:5px 0 8px}
+.mt-benefits img {width:39px;height:39px}
+.mt-benefits>div:first-child {color:#dd8000;font-weight:700}
+.mt-offer {display:flex;gap:8px;padding:10px}
+.mt-offer>img {width:30%;height:auto;align-self:flex-start;aspect-ratio:1;border-radius:9px}
+.mt-info {min-width:0;flex:1;display:flex;flex-direction:column}
+.mt-name {font-size:15px;font-weight:600}
+.mt-name span {color:#724013}
+.mt-meta {color:#888;font-size:11px;justify-content:space-between;margin-top:4px}
+.mt-reason {color:#ce7927;font-size:12px;margin:4px 0}
+.mt-price {margin-top:auto;color:#eb3929;background:#fff5f3;gap:2px;font-size:10px;border-radius:6px;white-space:nowrap}
+.mt-price strong {font-size:18px}
+.mt-price del {color:#999}
+.mt-price span {margin-left:auto;background:#fa402e;color:white;font-weight:650;font-size:12px;padding:6px;border-radius:6px}
+.mt-foot {display:grid;grid-template-columns:repeat(4,1fr);place-items:center;background:white;border-top:1px solid #eee;flex:none;height:55px}
+.mt-foot b {background:#ffe339;border-radius:50%;width:39px;height:39px;display:grid;place-items:center}
+.mt-foot span {display:grid;justify-items:center;gap:2px;font-size:11px;color:#555}
+.mt-foot svg {width:22px;height:22px}

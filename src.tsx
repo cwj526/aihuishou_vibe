@@ -22,6 +22,7 @@ import { IPhone17Frame } from "./iPhone17Frame";
 import { createRoot } from "react-dom/client";
 import { meals, labels, fresh, habits, deliveredPrice } from "./data";
 import "./style.css";
+import { MeituanHome } from "./MeituanHome";
 import {
   Diary,
   OrderDetail,
@@ -95,10 +96,12 @@ function Ranking({ limit }: { limit: number }) {
   );
 }
 function AppShell() {
+  const storeScroll = React.useRef(0);
   const read = () =>
+    !location.hash.slice(1) ? 4 :
     Math.max(
       0,
-      ["", "proposal", "diary", "me"].indexOf(
+      ["agent", "proposal", "diary", "me", ""].indexOf(
         location.hash.slice(1).split("/")[0],
       ),
     );
@@ -230,7 +233,7 @@ function AppShell() {
     setOrder(null);
     M("");
     setRanking(false);
-    location.hash = ["", "proposal", "diary", "me"][i];
+    location.hash = ["agent", "proposal", "diary", "me", ""][i];
     P(i);
   }
   function send(i: number) {
@@ -470,6 +473,7 @@ function AppShell() {
   const suggestions = ["高蛋白质", "外国菜系优先"].filter(
     (x) => !used.includes(x) && !habit.includes(x),
   );
+  if (page === 4) return <MeituanHome offset={storeScroll} onEnter={() => go(0)} />;
   return (
     <main data-page={page}>
       <header className="delivery-header">
@@ -484,7 +488,7 @@ function AppShell() {
                 <ChevronLeft aria-hidden="true" />
               </button>
             ) : (
-              <ChevronLeft aria-hidden="true" />
+              <button className="delivery-back" aria-label="返回美团外卖首页" onClick={() => go(4)}><ChevronLeft aria-hidden="true" /></button>
             )}
             <strong>{pages[page]}</strong>
             <Ellipsis aria-hidden="true" />
