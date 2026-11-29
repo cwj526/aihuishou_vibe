@@ -372,3 +372,39 @@ nav .active b {
   border: 0;
   background: #fff4c8;
 }
+
+/* Delivery storefront colours and compact product rows. */
+main {--brand:#ffe12c;--buy:#ff4028;background:#f5f5f7}
+main[data-page="0"] header,.hero {background:linear-gradient(100deg,#ffe951,#ffdf19)}
+main[data-page="0"] header {border:0}
+main[data-page="0"] header small {background:#fff7bd;color:#6b5812}
+.hero {margin:0;padding:9px 17px 21px;border-radius:0}
+.hero h1 {font-size:27px;margin:5px 0}
+.hero img {width:94px;top:5px;right:22px}
+.hero p {color:#443e27}
+.hero .primary {border-radius:24px;background:white;text-align:left;padding:10px 18px;border:2px solid white;position:relative}
+.hero .primary:after {content:'→';position:absolute;right:3px;top:3px;bottom:3px;background:#ffe000;border-radius:20px;width:46px;display:grid;place-items:center}
+.hero .primary {font-size:15px}
+.quick {display:grid;grid-template-columns:repeat(6,1fr);gap:0}
+.quick button {background:white;padding:4px 0;font-size:12px;font-weight:450;white-space:nowrap}
+.quick img {display:block;width:36px;height:36px;object-fit:contain;margin:0 auto 4px}
+main[data-page="0"] section:has(.quick){margin:-8px 0 8px;position:relative;border-radius:16px 16px 10px 10px;padding:15px 7px 10px}
+section:has(.quick) h2 {padding-left:6px}
+.wide,.sentence {background:#f6f6f6;color:#303030}
+.primary,.yellow {background:var(--brand)}
+.report {background:#fff3af;border-top:5px solid var(--brand)}
+nav {height:calc(62px + env(safe-area-inset-bottom));padding:3px 0 calc(3px + env(safe-area-inset-bottom));align-items:center}
+nav button {height:52px;min-width:58px;color:#555;font-size:11px;padding:0;margin:0}
+nav b {display:grid;place-items:center;width:25px;height:25px;margin:auto}
+nav svg {width:24px;height:24px}
+nav .active {font-size:0}
+nav .active b {width:40px;height:40px;border-radius:100%;background:#ffe331;color:#212121}
+.filters button {font-weight:550}
+main[data-page="1"] article {gap:9px;padding:10px;margin:7px 8px;border-radius:12px}
+main[data-page="1"] article img {width:30%;border-radius:9px}
+main[data-page="1"] article>div {display:flex;flex-direction:column}
+article h3 span {color:#754215}
+article h3 i {font-style:normal;font-weight:400;color:#bbb}
+article footer {margin-top:auto;border-radius:5px;background:linear-gradient(90deg,#fff,#fff0ed)}
+article footer strong {color:#fa3927}
+.red {background:var(--buy);margin-right:0}

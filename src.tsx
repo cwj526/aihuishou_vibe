@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { meals, labels, fresh, habits } from "./data";
 import "./style.css";
 const pages = ["今天午饭吃什么", "今日午餐提案", "午餐日记", "我的"],
-  icons = ["⚡", "🪙", "🥗", "🍵", "🍙", "🍤"],
+  icons = ["fast","save","green","mild","office","reward"],
   week = [3, 6, 1, 12, 4],
   paid = [30, 25, 29, 21, 23],
   rank = [4, 3, 6, 1, 5];
@@ -140,7 +140,7 @@ function App() {
       </button>
     );
   return (
-    <main>
+    <main data-page={page}>
       <header>
         {page === 1 && btn("‹", () => go(0), "back")}
         <strong>{pages[page]}</strong>
@@ -157,7 +157,7 @@ function App() {
             </h1>
             <img src="/bowl.svg" alt="米饭搭子" />
             <p>昨天吃了番茄牛腩饭，今天帮你换个口味吧。</p>
-            {btn(labels[0] + "　→", () => send(0), "primary")}
+            {btn(labels[0], () => send(0), "primary")}
           </section>
           {msgs.length > 0 && (
             <section>
@@ -186,7 +186,7 @@ function App() {
             <div className="quick">
               {icons.map((v, i) => (
                 <button key={v} onClick={() => send(i + 1)}>
-                  <b>{v}</b>
+                  <img src={"/icons/"+v+".webp"} alt="" />
                   {labels[i + 1]}
                 </button>
               ))}
@@ -215,9 +215,9 @@ function App() {
             <article key={m.i}>
               {img(m.i)}
               <div>
-                <h3>{m.name}</h3>
+                <h3><span>{m.shop}</span><i> | </i>{m.name}</h3>
                 <p>
-                  {m.shop} · {m.c} · 人均¥{m.p + 3}
+                  {m.c} · 人均¥{m.p + 3}
                 </p>
                 <small>
                   ★ {m.r}　月售 {230 + m.i * 41}　{m.t}分钟
@@ -373,7 +373,7 @@ function App() {
               key={n}
               onClick={() => go(n)}
             >
-              <b>{["🍚", "▤", "♙"][i]}</b>
+              <b><svg aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">{i===0?<path d="M6 17c1-8 5-13 8-13s7 5 8 13l1 4-5-1-4 2-4-2-5 1z M11 13q3-4 6 0-1 5-5 2z M12 24l2 2 2-2"/>:i===1?<><rect x="4.5" y="3" width="19" height="22" rx="4"/><path d="M10 11h8m-8 6h7"/></>:<><circle cx="14" cy="14" r="11"/><path d="M10 16q4 5 8 0"/></>}</svg></b>
               {["外卖", "午餐日记", "我的"][i]}
             </button>
           ))}
