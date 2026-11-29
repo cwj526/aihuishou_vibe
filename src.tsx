@@ -2,7 +2,11 @@ import {
   Zap,
   Wallet,
   Leaf,
-  Soup,
+  Shuffle,
+  Send,
+  WandSparkles,
+  ArrowRight,
+  Ellipsis,
   BriefcaseBusiness,
   Gift,
   ChevronRight,
@@ -10,7 +14,6 @@ import {
   ChevronLeft,
   SlidersHorizontal,
   Sparkles,
-  History,
   Plus,
   X as Close,
   ThumbsUp,
@@ -23,7 +26,7 @@ import { createRoot } from "react-dom/client";
 import { meals, labels, fresh, habits } from "./data";
 import "./style.css";
 const pages = ["今天午饭吃什么", "今日午餐提案", "午餐日记", "我的"],
-  icons = [Zap, Wallet, Leaf, Soup, BriefcaseBusiness, Gift],
+  icons = [Zap, Wallet, Leaf, Shuffle, BriefcaseBusiness, Gift],
   week = [3, 6, 1, 12, 4],
   paid = [30, 25, 29, 21, 23],
   rank = [4, 3, 6, 1, 5];
@@ -37,7 +40,7 @@ const img = (i: number) => (
     }}
   />
 );
-function App() {
+function AppShell() {
   const read = () =>
     Math.max(
       0,
@@ -60,8 +63,11 @@ function App() {
     [custom, C] = S(""),
     [votes, Q] = S<Record<number, number>>({}),
     [used, Y] = S<string[]>([]);
+  const [draft, setDraft] = S<number | null>(null);
+  const delivery = React.useRef(page === 1 ? 1 : 0);
   const content = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
+    if (page < 2) delivery.current = page;
     content.current?.scrollTo(0, 0);
   }, [page]);
   const pending = React.useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -98,6 +104,7 @@ function App() {
   }
   function send(i: number) {
     if (busy) return;
+    setDraft(null);
     B(true);
     A(i < 12 ? [labels[i]] : [...msgs, labels[i]]);
     if (i < 12) {
@@ -123,8 +130,12 @@ function App() {
     return (
       (noodle ? has("面条") * 20 : 0) +
       (!noodle && [8, 9].includes(scene) ? has("鱼肉") * 12 : 0) +
-      ([3, 4, 8, 11].includes(scene) ? has("少油") * 4 : 0) +
-      ([4, 11].includes(scene) ? has("清淡") * 5 : 0) +
+      ([3, 8, 11].includes(scene) ? has("少油") * 4 : 0) +
+      (scene === 11 ? has("清淡") * 5 : 0) +
+      (scene === 4
+        ? -week.filter((id) => meals[id].c === m.c).length * 4 -
+          week.filter((id) => meals[id].mainDishId === m.mainDishId).length * 8
+        : 0) +
       (scene === 3 ? has("蔬菜") * 5 : 0) +
       (scene === 5 ? has("方便食用") * 8 : 0) +
       (scene === 1
@@ -234,8 +245,10 @@ function App() {
         m.t +
         "分钟送达。"
       );
+    if (scene === 4 && !week.some((id) => meals[id].c === m.c))
+      return "本周午餐日记里还没吃过" + m.c + "，今天换个口味。";
     if (scene === 7 && m.count) return "你曾点过这份午餐" + m.count + "次。";
-    if ([3, 4, 8, 11].includes(scene) && m.tags.includes("少油"))
+    if ([3, 8, 11].includes(scene) && m.tags.includes("少油"))
       return "这份套餐少油，适合今天的口味。";
     if (m.p + m.fee <= budget)
       return "含配送共" + (m.p + m.fee) + "元，在你的单餐预算内。";
@@ -243,41 +256,31 @@ function App() {
   }
   return (
     <main data-page={page}>
-      <header>
-        {page === 1 && (
-          <button aria-label="返回对话" className="back" onClick={() => go(0)}>
-            <ChevronLeft />
-          </button>
+      <header className={page < 2 ? "delivery-header" : ""}>
+        {page < 2 ? (
+          <>
+            <ChevronLeft aria-hidden="true" />
+            <strong>今天午饭吃什么</strong>
+            <Ellipsis aria-hidden="true" />
+          </>
+        ) : (
+          <strong>{pages[page]}</strong>
         )}
-        <strong>{pages[page]}</strong>
-        <small>演示数据</small>
       </header>
       <div className="app-content" ref={content} inert={!!modal}>
         {page === 0 ? (
           <>
             {!msgs.length ? (
               <>
-                <section className="hero">
-                  <div>
-                    <label>
-                      <Sparkles /> 午餐搭子 · 模拟 AI
-                    </label>
-                    <h1>
-                      今天午饭，
-                      <br />
-                      我来安排。
-                    </h1>
-                  </div>
+                <div className="opening">
                   <img src="/bowl.svg" alt="米饭搭子" />
-                </section>
-                <section className="welcome">
-                  <div className="chat">
-                    <img src="/bowl.svg" alt="搭子" />
-                    <p>昨天吃了番茄牛腩饭，今天帮你换个口味吧。</p>
-                  </div>
-                  {btn(labels[0], () => send(0), "primary")}
-                </section>
-                <section>
+                  <h1>今天午饭，我来安排</h1>
+                </div>
+                <div className="greeting">
+                  <img src="/bowl.svg" alt="" />
+                  <p>昨天吃了番茄牛腩饭，今天帮你换个口味吧～</p>
+                </div>
+                <section className="scenarios">
                   <h2>今天想怎么吃？</h2>
                   <div className="quick">
                     {icons.map((Icon, i) => (
@@ -293,9 +296,9 @@ function App() {
                                 "优先快速送达",
                                 "20元以内有主食",
                                 "少油多蔬菜",
-                                "口味清淡些",
-                                "方便在工位吃",
-                                "挑一份高分餐",
+                                "尝点不一样的",
+                                "气味小，方便吃",
+                                "精选高品质好餐",
                               ][i]
                             }
                           </small>
@@ -303,25 +306,11 @@ function App() {
                       </button>
                     ))}
                   </div>
-                  <button className="wide" onClick={() => send(7)}>
-                    <History />
-                    {labels[7]}
-                    <ChevronRight />
+                  <button className="arrange" onClick={() => send(0)}>
+                    <WandSparkles />
+                    {labels[0]}
+                    <ArrowRight />
                   </button>
-                </section>
-                <section>
-                  <h2>选择一句话体验</h2>
-                  {labels.slice(8, 12).map((x, i) => (
-                    <button
-                      className="sentence"
-                      key={x}
-                      onClick={() => send(i + 8)}
-                    >
-                      <MessageCircle />
-                      {x}
-                      <ChevronRight />
-                    </button>
-                  ))}
                 </section>
               </>
             ) : (
@@ -365,6 +354,12 @@ function App() {
           </>
         ) : page === 1 ? (
           <>
+            <div className="results-title">
+              <button aria-label="返回对话" onClick={() => go(0)}>
+                <ChevronLeft />
+              </button>
+              <h2>今日午餐提案</h2>
+            </div>
             <div className="filters">
               <div>
                 {[f.sort, f.c === "全部" ? "菜品分类" : f.c, "全部筛选"].map(
@@ -579,44 +574,63 @@ function App() {
           </>
         )}
       </div>
-      {page !== 1 && (
-        <nav>
-          {[0, 2, 3].map((n, i) => (
-            <button
-              className={page === n ? "active" : ""}
-              key={n}
-              onClick={() => go(n)}
-            >
-              <b>
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 28 28"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  {i === 0 ? (
-                    <path d="M6 17c1-8 5-13 8-13s7 5 8 13l1 4-5-1-4 2-4-2-5 1z M11 13q3-4 6 0-1 5-5 2z M12 24l2 2 2-2" />
-                  ) : i === 1 ? (
-                    <>
-                      <rect x="4.5" y="3" width="19" height="22" rx="4" />
-                      <path d="M10 11h8m-8 6h7" />
-                    </>
-                  ) : (
-                    <>
-                      <circle cx="14" cy="14" r="11" />
-                      <path d="M10 16q4 5 8 0" />
-                    </>
-                  )}
-                </svg>
-              </b>
-              {["外卖", "午餐日记", "我的"][i]}
-            </button>
-          ))}
-        </nav>
+      {page === 0 && (
+        <div className="composer">
+          <button
+            className="prompt"
+            disabled={busy}
+            onClick={() => M("选择预设需求")}
+          >
+            {draft === null ? "试着告诉我你的想法..." : labels[draft]}
+          </button>
+          <button
+            aria-label="发送需求"
+            className="send"
+            disabled={busy || draft === null}
+            onClick={() => draft !== null && send(draft)}
+          >
+            <Send />
+          </button>
+        </div>
       )}
+
+      <nav>
+        {[0, 2, 3].map((n, i) => (
+          <button
+            aria-current={(page < 2 ? 0 : page) === n ? "page" : undefined}
+            className={(page < 2 ? 0 : page) === n ? "active" : ""}
+            key={n}
+            onClick={() => go(n === 0 && page > 1 ? delivery.current : n)}
+          >
+            <b>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 28 28"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {i === 0 ? (
+                  <path d="M6 17c1-8 5-13 8-13s7 5 8 13l1 4-5-1-4 2-4-2-5 1z M11 13q3-4 6 0-1 5-5 2z M12 24l2 2 2-2" />
+                ) : i === 1 ? (
+                  <>
+                    <rect x="4.5" y="3" width="19" height="22" rx="4" />
+                    <path d="M10 11h8m-8 6h7" />
+                  </>
+                ) : (
+                  <>
+                    <circle cx="14" cy="14" r="11" />
+                    <path d="M10 16q4 5 8 0" />
+                  </>
+                )}
+              </svg>
+            </b>
+            {["外卖", "午餐日记", "我的"][i]}
+          </button>
+        ))}
+      </nav>
       {modal && (
         <div
           className={
@@ -642,7 +656,22 @@ function App() {
                 </button>
               }
             </h2>
-            {["排序", "分类", "全部筛选"].includes(modal) ? (
+            {modal === "选择预设需求" ? (
+              labels.slice(8, 12).map((x, i) => (
+                <button
+                  key={x}
+                  className="sentence"
+                  onClick={() => {
+                    setDraft(i + 8);
+                    M("");
+                  }}
+                >
+                  <MessageCircle />
+                  {x}
+                  <ChevronRight />
+                </button>
+              ))
+            ) : ["排序", "分类", "全部筛选"].includes(modal) ? (
               <>
                 {modal === "全部筛选" && (
                   <>
@@ -851,6 +880,6 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(
   <IPhone17Frame>
-    <App />
+    <AppShell />
   </IPhone17Frame>,
 );
