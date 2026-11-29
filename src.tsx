@@ -37,6 +37,37 @@ const img = (i: number) => (
     }}
   />
 );
+type Proposal = {
+  id: number;
+  request: string;
+  reply: string;
+  filters: typeof fresh;
+  scene: number;
+  noodle: boolean;
+  ids: number[];
+  skipped: number[];
+  extras: string[];
+};
+const adjustments = ["再便宜一点", "送快一点", "换一批看看"];
+const replies = [
+  "好嘞！结合你的饮食习惯和午餐预算，我已经帮你挑好了几份不重样的午餐，看看有没有合你胃口的吧～",
+  "收到！今天时间紧，我优先帮你挑了配送快的午餐。",
+  "今天帮你省一点，优先挑20元以内、有主食的午餐。",
+  "今天吃得清爽一点，我帮你优先挑少油、多蔬菜的午餐。",
+  "今天换点新花样，我帮你挑了最近比较少吃的菜系和主菜。",
+  "考虑到你在办公室吃饭，我优先挑方便食用的午餐。",
+  "今天对自己好一点，帮你挑了几份口碑不错的午餐。",
+  "先看看你常吃的午餐。",
+  "优先帮你找鱼肉、少油的套餐，配送限定在30分钟内。",
+  "预算控制在25元以内，30分钟内送达的套餐里，先看看鱼肉。",
+  "帮你挑了30元以内的日料。",
+  "下午要见客户，先看看口味清淡的搭配。",
+  "主食换成面条，其他条件继续保留。",
+  "预算调整到30元以内。",
+  "沿用之前的条件，把含配送费更便宜的套餐排在前面。",
+  "其他条件照旧，这次先看送得更快的午餐。",
+  "这次换掉上次卡片里的套餐，看看其他合适的选择。",
+];
 function AppShell() {
   const read = () =>
     Math.max(
@@ -53,7 +84,8 @@ function AppShell() {
     [modal, M] = S(""),
     [scene, U] = S(0),
     [noodle, N] = S(false),
-    [msgs, A] = S<string[]>([]),
+    [turns, setTurns] = S<Proposal[]>([]),
+    [activeId, setActiveId] = S<number | null>(null),
     [busy, B] = S(false),
     [f, F] = S(fresh),
     [d, D] = S(fresh),
@@ -75,6 +107,7 @@ function AppShell() {
     [used, Y] = S<string[]>([]);
   const [draft, setDraft] = S<number | null>(null);
   const delivery = React.useRef(page === 1 ? 1 : 0);
+  const chatScroll = React.useRef<number | null>(null);
   const diaryScroll = React.useRef(0);
   React.useLayoutEffect(() => {
     if (page === 2 && content.current)
@@ -83,8 +116,13 @@ function AppShell() {
   const content = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
     if (page < 2) delivery.current = page;
-    content.current?.scrollTo(0, 0);
-  }, [page]);
+    const el = content.current;
+    if (el)
+      el.scrollTop =
+        page === 0 && turns.length
+          ? (chatScroll.current ?? el.scrollHeight)
+          : 0;
+  }, [page, turns.length]);
   const pending = React.useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -119,32 +157,65 @@ function AppShell() {
     M("");
     location.hash = ["", "proposal", "diary", "me"][i];
     P(i);
-    content.current?.scrollTo(0, 0);
   }
   function send(i: number) {
     if (busy) return;
     setDraft(null);
     B(true);
-    A(i < 12 ? [labels[i]] : [...msgs, labels[i]]);
-    if (i < 12) {
-      setExtras([]);
-      U(i);
-      N(false);
-      F({
-        ...fresh,
-        t: [1, 8, 9].includes(i) ? 30 : 0,
-        hi: { 2: 20, 9: 25, 10: 30 }[i] || 80,
-        c: i === 10 ? "日料" : "全部",
-      });
-    } else if (i === 12) N(true);
-    else F({ ...f, lo: Math.min(f.lo, 30), hi: 30 });
-    content.current?.scrollTo(0, 0);
+    const prev = turns.at(-1);
+    const patch = i >= 12 && !!prev;
+    const filters = patch
+      ? { ...prev.filters }
+      : {
+          ...fresh,
+          t: [1, 8, 9].includes(i) ? 30 : 0,
+          hi: { 2: 20, 9: 25, 10: 30 }[i] ?? 80,
+          c: i === 10 ? "日料" : "全部",
+        };
+    if (i === 13) {
+      filters.lo = Math.min(filters.lo, 30);
+      filters.hi = 30;
+    }
+    if (i === 14) filters.sort = "价格最低";
+    if (i === 15) filters.sort = "配送最快";
+    const skipped = patch ? [...prev.skipped] : [];
+    if (i === 16 && prev) skipped.push(...prev.ids.slice(0, 3));
+    const intent = patch ? prev.scene : i,
+      wantNoodles = i === 12 || (patch && prev.noodle);
+    const ids = recommend(filters, intent, wantNoodles, skipped).map(
+      (m) => m.i,
+    );
+    const turn: Proposal = {
+      id: (prev?.id ?? 0) + 1,
+      request: i >= 14 ? adjustments[i - 14] : labels[i],
+      reply: ids.length
+        ? replies[i]
+        : "按当前条件，没有" +
+          (i === 16 ? "其他" : "") +
+          "合适的套餐。可以在提案里调整筛选。",
+      filters,
+      scene: intent,
+      noodle: wantNoodles,
+      ids,
+      skipped,
+      extras: patch ? prev.extras : [],
+    };
+    chatScroll.current = null;
+    setTurns((history) => [...history, turn]);
+    activate(turn);
     pending.current = setTimeout(() => {
       B(false);
       go(1);
     }, 580);
   }
-  function score(m: (typeof meals)[number]) {
+  function activate(t: Proposal) {
+    setActiveId(t.id);
+    F({ ...t.filters });
+    U(t.scene);
+    N(t.noodle);
+    setExtras([...t.extras]);
+  }
+  function score(m: (typeof meals)[number], scene: number, noodle: boolean) {
     const has = (s: string) => Number(m.tags.includes(s));
     return (
       (noodle ? has("面条") * 20 : 0) +
@@ -188,25 +259,42 @@ function AppShell() {
       2 / (1 + Math.abs(budget - m.p - m.fee))
     );
   }
-  const list = meals
-    .filter(
-      (m) =>
-        !ban.some((x) => m.ingredients.includes(x)) &&
-        !(habit.includes(habits[0]) && m.mainDishId === "tomato_beef") &&
-        m.p + m.fee >= f.lo &&
-        m.p + m.fee <= f.hi &&
-        (!f.t || m.t <= f.t) &&
-        (f.c === "全部" || f.c === m.c),
-    )
-    .sort((a, b) =>
-      f.sort === "价格最低"
-        ? a.p + a.fee - b.p - b.fee
-        : f.sort === "配送最快"
-          ? a.t - b.t
-          : f.sort === "评分最高"
-            ? b.r - a.r
-            : score(b) - score(a),
+  function allowed(m: (typeof meals)[number]) {
+    return (
+      !ban.some((x) => m.ingredients.includes(x)) &&
+      !(habit.includes(habits[0]) && m.mainDishId === "tomato_beef")
     );
+  }
+  function recommend(
+    f: typeof fresh,
+    scene: number,
+    noodle: boolean,
+    skipped: number[],
+  ) {
+    return meals
+      .filter(
+        (m) =>
+          allowed(m) &&
+          !skipped.includes(m.i) &&
+          m.p + m.fee >= f.lo &&
+          m.p + m.fee <= f.hi &&
+          (!f.t || m.t <= f.t) &&
+          (f.c === "全部" || f.c === m.c),
+      )
+      .sort((a, b) =>
+        f.sort === "价格最低"
+          ? a.p + a.fee - b.p - b.fee
+          : f.sort === "配送最快"
+            ? a.t - b.t
+            : f.sort === "评分最高"
+              ? b.r - a.r
+              : score(b, scene, noodle) - score(a, scene, noodle),
+      );
+  }
+  const active = turns.find((t) => t.id === activeId);
+  const visibleMeals = (t: Proposal) =>
+    t.ids.map((id) => meals[id]).filter(allowed);
+  const list = active ? visibleMeals(active) : recommend(f, scene, noodle, []);
   const edit = (s: string) => {
       M(s);
       C("");
@@ -315,92 +403,99 @@ function AppShell() {
       <div className="app-content" ref={content} inert={!!modal}>
         {page === 0 ? (
           <>
-            {!msgs.length ? (
-              <>
-                <div className="opening">
-                  <img src="/lunch-buddy.png" alt="米饭搭子" />
-                  <h1>
-                    今天午饭，我来安排
-                    <i className="rays" aria-hidden="true" />
-                  </h1>
-                </div>
-                <div className="greeting">
-                  <img src="/lunch-buddy.png" alt="" />
-                  <p>昨天吃了番茄牛腩饭，今天帮你换个口味吧～</p>
-                </div>
-                <section className="scenarios">
-                  <h2>
-                    今天想怎么吃？
-                    <i className="rays" aria-hidden="true" />
-                  </h2>
-                  <div className="quick">
-                    {icons.map((Icon, i) => (
-                      <button key={i} onClick={() => send(i + 1)}>
-                        <span className={"tile tone" + i}>
-                          <Icon />
-                        </span>
-                        <span>
-                          <b>{labels[i + 1]}</b>
-                          <small>
-                            {
-                              [
-                                "优先快速送达",
-                                "20元以内有主食",
-                                "少油多蔬菜",
-                                "尝点不一样的",
-                                "气味小，方便吃",
-                                "精选高品质好餐",
-                              ][i]
-                            }
-                          </small>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                  <button className="arrange" onClick={() => send(0)}>
-                    <WandSparkles />
-                    {labels[0]}
-                    <ChevronRight />
+            <div className="opening">
+              <img src="/lunch-buddy.png" alt="米饭搭子" />
+              <h1>
+                今天午饭，我来安排
+                <i className="rays" aria-hidden="true" />
+              </h1>
+            </div>
+            <div className="greeting">
+              <img src="/lunch-buddy.png" alt="" />
+              <p>昨天吃了番茄牛腩饭，今天帮你换个口味吧～</p>
+            </div>
+            <section className="scenarios">
+              <h2>
+                今天想怎么吃？
+                <i className="rays" aria-hidden="true" />
+              </h2>
+              <div className="quick">
+                {icons.map((Icon, i) => (
+                  <button key={i} onClick={() => send(i + 1)}>
+                    <span className={"tile tone" + i}>
+                      <Icon />
+                    </span>
+                    <span>
+                      <b>{labels[i + 1]}</b>
+                      <small>
+                        {
+                          [
+                            "优先快速送达",
+                            "20元以内有主食",
+                            "少油多蔬菜",
+                            "尝点不一样的",
+                            "气味小，方便吃",
+                            "精选高品质好餐",
+                          ][i]
+                        }
+                      </small>
+                    </span>
                   </button>
-                </section>
-              </>
-            ) : (
-              <section className="conversation">
-                <label>
-                  <Sparkles /> 午餐搭子 · 模拟 AI
-                </label>
-                {msgs.map((x, i) => (
-                  <React.Fragment key={i}>
-                    <p className="bubble">{x}</p>
-                    <div className="chat">
-                      <img src="/lunch-buddy.png" alt="搭子" />
-                      <p>
-                        {busy && i === msgs.length - 1
-                          ? "正在整理你的午餐需求…"
-                          : "收到，已按这次的需求整理午餐提案。"}
-                      </p>
-                    </div>
-                  </React.Fragment>
                 ))}
-                {!busy && (
-                  <>
-                    {btn("查看上次提案", () => go(1), "primary")}
-                    <h4>调整这份提案</h4>
-                    {[12, 13].map((i) => btn(labels[i], () => send(i)))}
-                    {btn(
-                      "重新选择",
-                      () => {
-                        A([]);
-                        F(fresh);
-                        U(0);
-                        N(false);
-                        setExtras([]);
-                      },
-                      "wide",
-                    )}
-                  </>
-                )}
-              </section>
+              </div>
+              <button className="arrange" onClick={() => send(0)}>
+                <WandSparkles />
+                {labels[0]}
+                <ChevronRight />
+              </button>
+            </section>
+            {turns.map((t) => {
+              const items = visibleMeals(t);
+              return (
+                <div className="chat-turn" key={t.id}>
+                  <p className="bubble">{t.request}</p>
+                  <div className="greeting">
+                    <img src="/lunch-buddy.png" alt="午餐搭子" />
+                    <p>{t.reply}</p>
+                  </div>
+                  <button
+                    className="proposal-card"
+                    disabled={busy}
+                    onClick={() => {
+                      chatScroll.current = content.current?.scrollTop ?? 0;
+                      activate(t);
+                      go(1);
+                    }}
+                  >
+                    <b>
+                      <Sparkles /> 今日午餐提案
+                    </b>
+                    <small>结合你的饮食习惯为你挑选 · {items.length}份</small>
+                    <div className="proposal-images">
+                      {items.slice(0, 3).map((m) => (
+                        <img
+                          key={m.i}
+                          src={"/img/" + m.i + ".jpg"}
+                          alt={m.name}
+                        />
+                      ))}
+                    </div>
+                    <span>
+                      查看午餐提案 <ChevronRight />
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+            {turns.length > 0 && (
+              <div className="follow-ups">
+                <p>如果还没想好，也可以让我再调整一下。</p>
+                {adjustments.map((x, i) => (
+                  <button key={x} disabled={busy} onClick={() => send(i + 14)}>
+                    {x}
+                  </button>
+                ))}
+              </div>
             )}
           </>
         ) : page === 1 ? (
@@ -672,7 +767,7 @@ function AppShell() {
               }
             </h2>
             {modal === "选择预设需求" ? (
-              labels.slice(8, 12).map((x, i) => (
+              labels.slice(8, turns.length ? 14 : 12).map((x, i) => (
                 <button
                   key={x}
                   className="sentence"
@@ -810,6 +905,26 @@ function AppShell() {
                     () => {
                       setExtras([...draftExtras]);
                       F(d);
+                      if (active) {
+                        const ids = recommend(
+                          d,
+                          scene,
+                          noodle,
+                          active.skipped,
+                        ).map((m) => m.i);
+                        setTurns((ts) =>
+                          ts.map((t) =>
+                            t.id === active.id
+                              ? {
+                                  ...t,
+                                  filters: { ...d },
+                                  ids,
+                                  extras: [...draftExtras],
+                                }
+                              : t,
+                          ),
+                        );
+                      }
                       M("");
                     },
                     "yellow",

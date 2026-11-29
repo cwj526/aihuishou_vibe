@@ -971,3 +971,74 @@ main[data-page="0"] .app-content {
   padding: 0;
   background: transparent;
 }
+.chat-turn {
+  margin: 18px 14px;
+}
+.chat-turn .bubble {
+  max-width: 84%;
+}
+.chat-turn .greeting {
+  margin: 10px 0;
+  gap: 8px;
+}
+.chat-turn .greeting img {
+  width: 32px;
+  height: 32px;
+}
+.chat-turn .greeting p {
+  font-size: 14px;
+}
+.proposal-card {
+  display: block;
+  width: calc(100% - 40px);
+  margin-left: 40px;
+  padding: 14px;
+  text-align: left;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 2px 7px #674b1410;
+}
+.proposal-card b {
+  font-size: 16px;
+}
+.proposal-card b svg {
+  color: #ac7a00;
+}
+.proposal-card small {
+  display: block;
+  margin: 4px 0 8px;
+}
+.proposal-images {
+  display: flex;
+  gap: 5px;
+}
+.proposal-images img {
+  width: calc((100% - 10px) / 3);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.proposal-card > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff4c8;
+  padding: 7px 10px;
+  border-radius: 7px;
+  margin-top: 9px;
+  font-weight: 600;
+}
+.follow-ups {
+  margin: 8px 14px 12px;
+}
+.follow-ups p {
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.follow-ups button {
+  font-size: 13px;
+  border-radius: 16px;
+  background: white;
+  margin-right: 6px;
+  border: 1px solid #ebdfc3;
+}
