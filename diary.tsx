@@ -1,5 +1,5 @@
 import {
-  ChevronLeft,
+  ChartNoAxesColumnIncreasing,
   ChevronRight,
   Sparkles,
   ThumbsUp,
@@ -89,6 +89,24 @@ export function selection(mealId: number): LunchOrder {
   };
 }
 const money = (v: number) => "¥" + v.toFixed(1);
+function weeklyComment(orders: LunchOrder[], total: number) {
+  const dishes = new Map<string, number>();
+  for (const { meal } of orders) dishes.set(meal.name, (dishes.get(meal.name) ?? 0) + 1);
+  for (const [name, count] of dishes) {
+    if (count >= 3) return `点了${count}次${name}，看来是真爱呀！`;
+  }
+  if (!orders.length) return "等下一顿午餐来写故事。";
+  const average = total / orders.length;
+  if (average <= 20) return "吃得满足，钱包也很满意！";
+  if (average >= 40) return "对自己不错，午餐很舍得哦～";
+  const majority = (pattern: RegExp) => orders.filter(({meal}) => pattern.test(meal.name + meal.tags.join(" "))).length > orders.length / 2;
+  if (majority(/米饭|便当|饭$/)) return "果然，米饭才是你的午餐搭子。";
+  if (majority(/面条|汤面|拌面|意面/)) return "和面条的缘分有点深哦！";
+  if (orders.some(({meal})=>/牛肉|鸡肉|鱼肉/.test(meal.tags.join())) && orders.some(({meal})=>/蔬菜|时蔬/.test(meal.contents))) return "有荤有素，吃得挺讲究！";
+  if (new Set(orders.map(o=>o.meal.c)).size >= 3) return "美食环游记，这周吃得挺丰富！";
+  if (dishes.size >= 4) return "工作可以重复，午饭可不能重样！";
+  return "忙碌的一周，也有好好吃饭呢。";
+}
 export function Diary({
   index,
   selections,
@@ -104,58 +122,20 @@ export function Diary({
   vote: (id: string, v: number) => void;
   open: (o: LunchOrder) => void;
 }) {
-  const { range, title, review, orders } = weeks[index],
+  const period = ["本周", "上周", "前两周"][index];
+  const { orders } = weeks[index],
     total = orders.reduce((n, o) => n + o.paid, 0);
   return (
     <div className="diary">
-      <section className="week-report">
-        <div className="week-intro">
-          <div>
-            <h2>本周午餐报告</h2>
-            <p>每一顿午餐，都值得被记住</p>
-          </div>
-          <img src="/lunch-buddy.png" alt="午餐搭子" />
+      <div className="report-period" role="group" aria-label="报告周期">
+        {["本周","上周"].map((name,i)=><button key={name} aria-pressed={index===i} onClick={()=>change(i)}>{name}</button>)}
+      </div>
+      <section className="compact-report">
+        <div><h2><ChartNoAxesColumnIncreasing/>{period}午餐报告</h2>
+          <p>已完成 <b>{orders.length}</b> 顿，共消费 <b>{money(total)}</b></p>
         </div>
-        <div className="week-picker">
-          <button
-            aria-label="上一周"
-            disabled={index === weeks.length - 1}
-            onClick={() => change(index + 1)}
-          >
-            <ChevronLeft />
-          </button>
-          <b>{range}</b>
-          <button
-            aria-label="下一周"
-            disabled={!index}
-            onClick={() => change(index - 1)}
-          >
-            <ChevronRight />
-          </button>
-        </div>
-        <div className="week-numbers">
-          <span>本周午餐花费</span>
-          <strong>{money(total)}</strong>
-          <div>
-            <span>
-              平均每餐<b>{money(total / orders.length)}</b>
-            </span>
-            <span>
-              午餐记录
-              <b>
-                {orders.length}
-                <small> 顿</small>
-              </b>
-            </span>
-          </div>
-        </div>
-        <div className="week-review">
-          <label>
-            <Sparkles /> 午餐搭子的本周评价
-          </label>
-          <h3>{title}</h3>
-          <p>{review}</p>
-        </div>
+        <div className="report-buddy" aria-hidden="true"><img src="/lunch-buddy.png" alt=""/></div>
+        <div className="report-comment"><Sparkles/><span>{period}评价：{weeklyComment(orders,total)}</span></div>
       </section>
       <div className="records-head">
         <h2>每日午餐记录</h2>

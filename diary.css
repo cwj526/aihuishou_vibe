@@ -301,3 +301,17 @@
 .diary-purchase aside {display:flex;flex-direction:column;align-items:end;justify-content:space-between;align-self:stretch;margin:0;white-space:nowrap}
 .diary-purchase aside small {background:var(--bg);border-radius:4px;padding:1px 4px;font-weight:400}
 .diary-purchase aside b {font-size:17px}
+
+.report-period {display:flex;width:65%;margin:8px auto 10px;padding:3px;border-radius:24px;background:#f5f3ee;border:1px solid white}
+.report-period button {flex:1;border-radius:20px;background:transparent;color:#666;padding:4px;font-size:14px;line-height:20px}
+.report-period button[aria-pressed=true] {background:var(--honey);color:#222;font-weight:700}
+.diary .compact-report {display:grid;grid-template-columns:minmax(0,1fr) 72px;align-items:center;gap:9px;padding:14px;min-height:134px;border:1px solid white;background:linear-gradient(135deg,#fffdf5,#fff6d8 55%,#ffedad);box-shadow:var(--lift)}
+.compact-report h2 {display:flex;gap:6px;align-items:center;font-size:17px;margin:0 0 7px}
+.compact-report h2 svg {color:#f9ad05;stroke-width:4}
+.compact-report p {color:#484034}
+.compact-report p b {color:#f26424;font-size:19px;white-space:nowrap}
+.report-buddy {height:70px;display:grid;place-items:end center;background:radial-gradient(ellipse at 50% 72%,#ffde7377,transparent 72%);position:relative}
+.report-buddy::before {content:"";position:absolute;inset:0;background:repeating-conic-gradient(from -56deg at 50% 65%,#ffc529 0deg 4deg,transparent 4deg 22deg);mask:radial-gradient(circle at 50% 65%,transparent 31px,#000 32px 38px,transparent 39px);clip-path:inset(0 0 36%);opacity:.8}
+.report-buddy img {width:65px;position:relative}
+.report-comment {grid-column:1/-1;display:flex;align-items:center;gap:6px;border-top:1px solid #ebd697;padding-top:9px;font-size:13px;color:#644723}
+.report-comment svg {color:#d48a00;flex:none}

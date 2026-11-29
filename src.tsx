@@ -11,7 +11,7 @@ import {
   ChevronRight,
   ChevronDown,
   ChevronLeft,
-  SlidersHorizontal,
+  SlidersHorizontal, LayoutGrid,
   Sparkles,
   Plus,
   X as Close,
@@ -608,8 +608,8 @@ function AppShell() {
                       key={i}
                       onClick={() => panel(["排序", "分类", "全部筛选"][i])}
                     >
-                      {x}
-                      {i === 2 ? <SlidersHorizontal /> : <ChevronDown />}
+                      {i === 0 ? <Zap/> : i === 1 ? <LayoutGrid/> : <SlidersHorizontal/>}
+                      {x}<ChevronDown/>
                     </button>
                   ),
                 )}
