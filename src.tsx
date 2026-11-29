@@ -14,8 +14,7 @@ import {
   Sparkles,
   Plus,
   X as Close,
-  ThumbsUp,
-  ThumbsDown,
+  Headphones,
   MessageCircle,
 } from "lucide-react";
 import React, { useState as S } from "react";
@@ -23,10 +22,10 @@ import { IPhone17Frame } from "./iPhone17Frame";
 import { createRoot } from "react-dom/client";
 import { meals, labels, fresh, habits } from "./data";
 import "./style.css";
+import { Diary, OrderDetail, weeks, type LunchOrder } from "./diary";
 const pages = ["今天午饭吃什么", "今日午餐提案", "午餐日记", "我的"],
   icons = [Zap, Wallet, Leaf, Shuffle, BriefcaseBusiness, Gift],
-  week = [3, 6, 1, 12, 4],
-  paid = [30, 25, 29, 21, 23],
+  week = weeks[0].orders.map((o) => o.meal.i),
   rank = [4, 3, 6, 1, 5];
 const img = (i: number) => (
   <img
@@ -42,8 +41,14 @@ function AppShell() {
   const read = () =>
     Math.max(
       0,
-      ["", "proposal", "diary", "me"].indexOf(location.hash.slice(1)),
+      ["", "proposal", "diary", "me"].indexOf(
+        location.hash.slice(1).split("/")[0],
+      ),
     );
+  const readOrder = () =>
+    weeks
+      .flatMap((w) => w.orders)
+      .find((o) => location.hash === "#diary/" + o.id) ?? null;
   const [page, P] = S(read),
     [modal, M] = S(""),
     [scene, U] = S(0),
@@ -59,10 +64,22 @@ function AppShell() {
     [pick, K] = S(0),
     [sel, T] = S<string[]>([]),
     [custom, C] = S(""),
-    [votes, Q] = S<Record<number, number>>({}),
+    [votes, Q] = S<Record<string, number>>({}),
+    [weekIndex, setWeek] = S(() =>
+      Math.max(
+        0,
+        weeks.findIndex((w) => w.orders.includes(readOrder()!)),
+      ),
+    ),
+    [order, setOrder] = S<LunchOrder | null>(readOrder),
     [used, Y] = S<string[]>([]);
   const [draft, setDraft] = S<number | null>(null);
   const delivery = React.useRef(page === 1 ? 1 : 0);
+  const diaryScroll = React.useRef(0);
+  React.useLayoutEffect(() => {
+    if (page === 2 && content.current)
+      content.current.scrollTop = order ? 0 : diaryScroll.current;
+  }, [order]);
   const content = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
     if (page < 2) delivery.current = page;
@@ -86,6 +103,9 @@ function AppShell() {
     const change = () => {
       clearTimeout(pending.current);
       B(false);
+      const current = readOrder();
+      setOrder(current);
+      if (current) setWeek(weeks.findIndex((w) => w.orders.includes(current)));
       P(read());
       M("");
     };
@@ -95,6 +115,7 @@ function AppShell() {
   function go(i: number) {
     clearTimeout(pending.current);
     B(false);
+    setOrder(null);
     M("");
     location.hash = ["", "proposal", "diary", "me"][i];
     P(i);
@@ -254,11 +275,15 @@ function AppShell() {
   }
   return (
     <main data-page={page}>
-      <header className={page < 2 ? "delivery-header" : ""}>
+      <header className={page <= 2 ? "delivery-header" : ""}>
         {page < 2 ? (
           <>
             {page === 1 ? (
-              <button className="delivery-back" aria-label="返回对话" onClick={() => go(0)}>
+              <button
+                className="delivery-back"
+                aria-label="返回对话"
+                onClick={() => go(0)}
+              >
                 <ChevronLeft aria-hidden="true" />
               </button>
             ) : (
@@ -266,6 +291,22 @@ function AppShell() {
             )}
             <strong>{pages[page]}</strong>
             <Ellipsis aria-hidden="true" />
+          </>
+        ) : page === 2 ? (
+          <>
+            {order ? (
+              <button
+                className="delivery-back"
+                aria-label="返回午餐日记"
+                onClick={() => go(2)}
+              >
+                <ChevronLeft />
+              </button>
+            ) : (
+              <span />
+            )}
+            <strong>{order ? "订单详情" : "午餐日记"}</strong>
+            {order ? <Headphones aria-hidden="true" /> : <span />}
           </>
         ) : (
           <strong>{pages[page]}</strong>
@@ -428,67 +469,30 @@ function AppShell() {
             )}
           </>
         ) : page === 2 ? (
-          <>
-            <section className="report">
-              <label>本周午餐报告</label>
-              <p>11月23日 — 11月29日</p>
-              <div className="stats">
-                {["128|本周花费 / 元", "25.6|每餐均价 / 元", "5|记录 / 顿"].map(
-                  (x) => (
-                    <div key={x}>
-                      <b>{x.split("|")[0]}</b>
-                      {x.split("|")[1]}
-                    </div>
-                  ),
-                )}
-              </div>
-              <div className="review">
-                <label>
-                  <Sparkles /> AI 本周评价
-                </label>
-                <h2>不重样的干饭达人</h2>
-                这周5顿午餐，5种不同主菜，平均每顿25.6元。工作可以重复，午饭可不能天天重样。
-              </div>
-            </section>
-            <aside>每日午餐记录</aside>
-            {week.map((id, i) => (
-              <React.Fragment key={id}>
-                <div className="date">
-                  11月{27 - i}日 · 周{"五四三二一"[i]}
-                </div>
-                <article className="order">
-                  {img(id)}
-                  <div>
-                    <label className="shop">{meals[id].shop}</label>
-                    <h3>{meals[id].name}</h3>
-                    <p>
-                      实付 <b>¥{paid[i]}</b>
-                    </p>
-                    {btn("查看订单", () => {
-                      K(id);
-                      M("历史订单");
-                    })}
-                  </div>
-                  <div className="feedback">
-                    这顿吃得怎么样？
-                    <span />
-                    {[1, -1].map((v) => (
-                      <button
-                        key={v}
-                        aria-label={v === 1 ? "赞" : "踩"}
-                        aria-pressed={votes[id] === v}
-                        onClick={() =>
-                          Q({ ...votes, [id]: votes[id] === v ? 0 : v })
-                        }
-                      >
-                        {v === 1 ? <ThumbsUp /> : <ThumbsDown />}
-                      </button>
-                    ))}
-                  </div>
-                </article>
-              </React.Fragment>
-            ))}
-          </>
+          order ? (
+            <OrderDetail
+              entry={order}
+              rated={!!votes[order.id]}
+              reorder={() => {
+                K(order.meal.i);
+                M("确认午餐");
+              }}
+            />
+          ) : (
+            <Diary
+              index={weekIndex}
+              change={setWeek}
+              feedback={votes}
+              vote={(id, v) =>
+                Q((prev) => ({ ...prev, [id]: prev[id] === v ? 0 : v }))
+              }
+              open={(o) => {
+                diaryScroll.current = content.current?.scrollTop ?? 0;
+                location.hash = "diary/" + o.id;
+                setOrder(o);
+              }}
+            />
+          )
         ) : (
           <>
             {["我的忌口", "我的用餐排行", "饮食习惯", "午餐预算"].map(
@@ -603,43 +607,45 @@ function AppShell() {
         </div>
       )}
 
-      <nav>
-        {[0, 2, 3].map((n, i) => (
-          <button
-            aria-current={(page < 2 ? 0 : page) === n ? "page" : undefined}
-            className={(page < 2 ? 0 : page) === n ? "active" : ""}
-            key={n}
-            onClick={() => go(n === 0 && page > 1 ? delivery.current : n)}
-          >
-            <b>
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 28 28"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                {i === 0 ? (
-                  <path d="M4 19v-5a10 10 0 0 1 19-4l2 5H14v6H8z M18 10h2" />
-                ) : i === 1 ? (
-                  <>
-                    <rect x="4.5" y="3" width="19" height="22" rx="4" />
-                    <path d="M10 11h8m-8 6h7" />
-                  </>
-                ) : (
-                  <>
-                    <circle cx="14" cy="14" r="11" />
-                    <path d="M10 16q4 5 8 0" />
-                  </>
-                )}
-              </svg>
-            </b>
-            {["外卖", "午餐日记", "我的"][i]}
-          </button>
-        ))}
-      </nav>
+      {!(page === 2 && order) && (
+        <nav>
+          {[0, 2, 3].map((n, i) => (
+            <button
+              aria-current={(page < 2 ? 0 : page) === n ? "page" : undefined}
+              className={(page < 2 ? 0 : page) === n ? "active" : ""}
+              key={n}
+              onClick={() => go(n === 0 && page > 1 ? delivery.current : n)}
+            >
+              <b>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 28 28"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  {i === 0 ? (
+                    <path d="M4 19v-5a10 10 0 0 1 19-4l2 5H14v6H8z M18 10h2" />
+                  ) : i === 1 ? (
+                    <>
+                      <rect x="4.5" y="3" width="19" height="22" rx="4" />
+                      <path d="M10 11h8m-8 6h7" />
+                    </>
+                  ) : (
+                    <>
+                      <circle cx="14" cy="14" r="11" />
+                      <path d="M10 16q4 5 8 0" />
+                    </>
+                  )}
+                </svg>
+              </b>
+              {["外卖", "午餐日记", "我的"][i]}
+            </button>
+          ))}
+        </nav>
+      )}
       {modal && (
         <div
           className={
@@ -860,19 +866,12 @@ function AppShell() {
                     <small>{meals[pick].contents}</small>
                   </div>
                 </div>
-                <p>
-                  {modal === "历史订单" ? "历史实付" : "预计合计"} ¥
-                  {modal === "历史订单"
-                    ? paid[week.indexOf(pick)]
-                    : meals[pick].p + meals[pick].fee}
-                </p>
+                <p>预计合计 ¥{meals[pick].p + meals[pick].fee}</p>
                 {modal === "确认午餐" ? (
                   <div className="actions">
                     {btn("取消", () => M(""))}
                     {btn("模拟确认", () => M("已模拟选定今日午餐"), "yellow")}
                   </div>
-                ) : modal === "历史订单" ? (
-                  btn("关闭", () => M(""))
                 ) : (
                   <>
                     {btn("返回首页", () => go(0))}

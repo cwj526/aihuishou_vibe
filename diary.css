@@ -1,0 +1,241 @@
+.diary,
+.order-detail {
+  padding: 1px 0 12px;
+  background: #faf8f5;
+  min-height: 100%;
+}
+.diary section,
+.diary article,
+.order-detail section {
+  box-shadow: 0 2px 8px #30241409;
+}
+.week-report {
+  padding: 14px;
+  margin-top: 9px;
+}
+.week-intro,
+.week-picker,
+.records-head,
+.record-main,
+.record-link,
+.done,
+.bill-item,
+.bill-line,
+.bill-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.week-intro h2,
+.done h2 {
+  font-size: 21px;
+  margin: 0 0 2px;
+}
+.week-intro p,
+.done p {
+  font-size: 13px;
+}
+.week-intro img {
+  width: 76px;
+  height: 60px;
+  object-fit: contain;
+}
+.week-picker {
+  border-radius: 25px;
+  background: #f5f5f5;
+  margin: 8px 0 12px;
+  padding: 0 5px;
+  height: 36px;
+}
+.week-picker button {
+  padding: 6px;
+  background: transparent;
+}
+.week-picker button:disabled {
+  opacity: 0.3;
+}
+.week-numbers,
+.week-review {
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+.week-numbers {
+  background: #fff0b8;
+  color: #473818;
+  font-size: 13px;
+}
+.week-numbers strong,
+.week-numbers b {
+  display: block;
+  color: #211c13;
+  line-height: 1.22;
+}
+.week-numbers strong {
+  font-size: 35px;
+  margin: 4px 0 8px;
+}
+.week-numbers > div {
+  border-top: 1px solid #e8d797;
+  padding-top: 8px;
+  display: flex;
+}
+.week-numbers > div > span {
+  width: 50%;
+}
+.week-numbers > div > span + span {
+  border-left: 1px solid #e8d797;
+  padding-left: 22px;
+}
+.week-numbers b {
+  font-size: 25px;
+}
+.week-numbers small {
+  color: inherit;
+  font-size: 15px;
+}
+.week-review {
+  background: #fff5d7;
+  color: #513019;
+  margin-top: 10px;
+}
+.week-review svg {
+  color: #e39a00;
+}
+.week-review h3 {
+  font-size: 20px;
+  margin: 4px 0;
+}
+.week-review p {
+  color: #614733;
+  font-size: 13px;
+}
+.records-head,
+.record-date {
+  margin: 12px 16px 4px;
+}
+.records-head h2 {
+  margin: 0;
+}
+.record-date {
+  color: #666;
+  font-size: 13px;
+}
+.record {
+  padding: 10px 12px;
+  margin-top: 4px;
+}
+.record-main {
+  gap: 10px;
+  justify-content: flex-start;
+}
+.record-main img,
+.bill-item img {
+  width: 62px;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.record-main h3 {
+  font-size: 14px;
+  margin: 2px 0;
+}
+.record-main svg,
+.order-detail h4 svg {
+  width: 13px;
+}
+.record-main label {
+  color: #6b452f;
+}
+.record-main small {
+  background: #f3f3f3;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.record-link {
+  margin-left: auto;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 7px;
+  flex: none;
+}
+.record-link b,
+.bill-total strong {
+  color: var(--price);
+  font-size: 17px;
+}
+.record-link button {
+  padding: 2px 0;
+  background: white;
+  font-size: 12px;
+  color: #666;
+}
+.record .feedback {
+  margin-top: 8px;
+  padding-top: 4px;
+  font-size: 11px;
+}
+.record .feedback button {
+  padding: 3px 7px;
+}
+.order-detail section {
+  padding: 14px;
+}
+.done {
+  gap: 6px;
+}
+.done button {
+  background: var(--brand);
+  border-radius: 22px;
+  font-weight: 650;
+  padding: 7px 13px;
+  white-space: nowrap;
+}
+.order-detail dl {
+  margin: 8px 0 0;
+}
+.order-detail dl div {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 6px;
+  padding: 8px 0;
+}
+.order-detail dt {
+  color: #666;
+}
+.order-detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.order-detail dl div:nth-child(4),
+.order-detail dl div:nth-child(5),
+.bill-total,
+.bill-item {
+  border-top: 1px solid var(--line);
+}
+.order-detail h4 {
+  margin: 12px 0 6px;
+}
+.bill-item {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+}
+.bill-item img {
+  width: 54px;
+}
+.bill-item small {
+  display: block;
+}
+.bill-item > b {
+  margin-left: auto;
+}
+.bill-line {
+  padding: 6px 0;
+}
+.bill-line:last-of-type span {
+  color: var(--price);
+}
+.bill-total {
+  margin-top: 6px;
+  padding-top: 12px;
+}
