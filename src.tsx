@@ -68,6 +68,23 @@ const replies = [
   "其他条件照旧，这次先看送得更快的午餐。",
   "这次换掉上次卡片里的套餐，看看其他合适的选择。",
 ];
+function Ranking({ limit }: { limit: number }) {
+  return (
+    <>
+      {rank.slice(0, limit).map((id, j) => (
+        <div className="rank" key={id}>
+          <em>{j + 1}</em>
+          {img(id)}
+          <div>
+            <b>{meals[id].name}</b>
+            <p>{meals[id].shop}</p>
+          </div>
+          <small>{meals[id].count}次</small>
+        </div>
+      ))}
+    </>
+  );
+}
 function AppShell() {
   const read = () =>
     Math.max(
@@ -92,7 +109,7 @@ function AppShell() {
     [ban, X] = S(["香菜", "洋葱"]),
     [habit, H] = S(habits.slice(0, 4)),
     [budget, V] = S(25),
-    [more, E] = S(false),
+    [ranking, setRanking] = S(() => location.hash === "#me/ranking"),
     [pick, K] = S(0),
     [sel, T] = S<string[]>([]),
     [custom, C] = S(""),
@@ -123,6 +140,38 @@ function AppShell() {
           ? (chatScroll.current ?? el.scrollHeight)
           : 0;
   }, [page, turns.length]);
+  const profileScroll = React.useRef(0);
+  React.useLayoutEffect(() => {
+    if (page === 3 && content.current)
+      content.current.scrollTop = ranking ? 0 : profileScroll.current;
+  }, [ranking, page]);
+  const preferenceSheet = modal === "我的忌口" || modal === "饮食习惯";
+  const shadeRef = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const viewport = window.visualViewport,
+      shade = shadeRef.current;
+    if (
+      !preferenceSheet ||
+      !viewport ||
+      !shade ||
+      !matchMedia("(max-width:600px), (hover:none) and (pointer:coarse)")
+        .matches
+    )
+      return;
+    const fit = () => {
+      const bottom = shade.parentElement!.getBoundingClientRect().bottom;
+      shade.style.bottom =
+        Math.max(0, bottom - viewport.height - viewport.offsetTop) + "px";
+    };
+    fit();
+    viewport.addEventListener("resize", fit);
+    viewport.addEventListener("scroll", fit);
+    return () => {
+      viewport.removeEventListener("resize", fit);
+      viewport.removeEventListener("scroll", fit);
+      shade.style.bottom = "";
+    };
+  }, [preferenceSheet]);
   const pending = React.useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
@@ -144,6 +193,7 @@ function AppShell() {
       const current = readOrder();
       setOrder(current);
       if (current) setWeek(weeks.findIndex((w) => w.orders.includes(current)));
+      setRanking(location.hash === "#me/ranking");
       P(read());
       M("");
     };
@@ -155,6 +205,7 @@ function AppShell() {
     B(false);
     setOrder(null);
     M("");
+    setRanking(false);
     location.hash = ["", "proposal", "diary", "me"][i];
     P(i);
   }
@@ -361,9 +412,12 @@ function AppShell() {
       return "含配送共" + (m.p + m.fee) + "元，在你的单餐预算内。";
     return "搭配时蔬和主食，预计" + m.t + "分钟送达。";
   }
+  const suggestions = ["高蛋白质", "外国菜系优先"].filter(
+    (x) => !used.includes(x) && !habit.includes(x),
+  );
   return (
     <main data-page={page}>
-      <header className={page <= 2 ? "delivery-header" : ""}>
+      <header className="delivery-header">
         {page < 2 ? (
           <>
             {page === 1 ? (
@@ -397,7 +451,24 @@ function AppShell() {
             {order ? <Headphones aria-hidden="true" /> : <span />}
           </>
         ) : (
-          <strong>{pages[page]}</strong>
+          <>
+            {ranking ? (
+              <button
+                className="delivery-back"
+                aria-label="返回我的"
+                onClick={() => {
+                  if (history.state?.fromProfile) history.back();
+                  else go(3);
+                }}
+              >
+                <ChevronLeft />
+              </button>
+            ) : (
+              <span />
+            )}
+            <strong>{ranking ? "我的用餐排行" : "我的"}</strong>
+            <span />
+          </>
         )}
       </header>
       <div className="app-content" ref={content} inert={!!modal}>
@@ -588,34 +659,45 @@ function AppShell() {
               }}
             />
           )
+        ) : ranking ? (
+          <section>
+            <Ranking limit={rank.length} />
+          </section>
         ) : (
           <>
-            {["我的忌口", "我的用餐排行", "饮食习惯", "午餐预算"].map(
+            {["我的用餐排行", "我的忌口", "饮食习惯", "午餐预算"].map(
               (s, i) => (
                 <section key={s}>
                   <h2>
                     {s}
-                    {[0, 2].includes(i) && (
+                    {i === 0 && (
+                      <button
+                        className="right"
+                        onClick={() => {
+                          profileScroll.current =
+                            content.current?.scrollTop ?? 0;
+                          history.pushState(
+                            { fromProfile: true },
+                            "",
+                            "#me/ranking",
+                          );
+                          setRanking(true);
+                        }}
+                      >
+                        更多
+                        <ChevronRight />
+                      </button>
+                    )}
+                    {[1, 2].includes(i) && (
                       <button className="right" onClick={() => edit(s)}>
                         <Plus />
                         添加
                       </button>
                     )}
                   </h2>
-                  {i === 1 ? (
+                  {i === 0 ? (
                     <>
-                      {rank.slice(0, more ? 5 : 3).map((id, j) => (
-                        <div className="rank" key={id}>
-                          <em>{j + 1}</em>
-                          {img(id)}
-                          <div>
-                            <b>{meals[id].name}</b>
-                            <p>{meals[id].shop}</p>
-                          </div>
-                          <small>{meals[id].count}次</small>
-                        </div>
-                      ))}
-                      {btn(more ? "收起" : "查看更多", () => E(!more), "wide")}
+                      <Ranking limit={3} />
                     </>
                   ) : i === 3 ? (
                     <>
@@ -636,38 +718,41 @@ function AppShell() {
                     </>
                   ) : (
                     <>
-                      {(i === 0 ? ban : habit).map((x) =>
+                      {i === 2 && (
+                        <h4 className="noted-title">已备注的饮食习惯</h4>
+                      )}
+                      {(i === 1 ? ban : habit).map((x) =>
                         btn(
                           x + " ×",
                           () =>
-                            i === 0
+                            i === 1
                               ? X(ban.filter((k) => k !== x))
                               : H(habit.filter((k) => k !== x)),
                           "tag",
                         ),
                       )}
                       {i === 2 && (
-                        <>
-                          <hr />
-                          <h4>AI 发现的新习惯</h4>
-                          {["高蛋白质", "外国菜系优先"]
-                            .filter(
-                              (x) => !used.includes(x) && !habit.includes(x),
-                            )
-                            .map((x) => (
-                              <p key={x}>
-                                {x}
-                                {btn(
-                                  "＋ 添加",
-                                  () => {
-                                    H([...habit, x]);
-                                    Y([...used, x]);
-                                  },
-                                  "right",
-                                )}
-                              </p>
-                            ))}
-                        </>
+                        <div className="habit-insights">
+                          <h4>
+                            <Sparkles /> 根据你近期饮食总结：
+                          </h4>
+                          {!suggestions.length && (
+                            <p>暂时没有新的饮食习惯发现</p>
+                          )}
+                          {suggestions.map((x) => (
+                            <p key={x}>
+                              {x}
+                              {btn(
+                                "＋ 添加",
+                                () => {
+                                  H([...habit, x]);
+                                  Y([...used, x]);
+                                },
+                                "right",
+                              )}
+                            </p>
+                          ))}
+                        </div>
                       )}
                     </>
                   )}
@@ -743,6 +828,7 @@ function AppShell() {
       )}
       {modal && (
         <div
+          ref={shadeRef}
           className={
             "shade " +
             (["排序", "分类", "全部筛选"].includes(modal) ? "top" : "")
@@ -932,23 +1018,26 @@ function AppShell() {
                 </div>
               </>
             ) : ["我的忌口", "饮食习惯"].includes(modal) ? (
-              <>
-                {(modal === "我的忌口"
-                  ? ["香菜", "洋葱", "鱼肉", "鸡蛋", "牛肉", "葱", "鸡肉"]
-                  : habits
-                ).map((x) =>
-                  btn(
-                    x,
-                    () =>
-                      T(
-                        sel.includes(x)
-                          ? sel.filter((k) => k !== x)
-                          : [...sel, x],
-                      ),
-                    sel.includes(x) ? "yellow" : "",
-                  ),
-                )}
+              <div className="pref-fields">
+                <div className="pref-options">
+                  {(modal === "我的忌口"
+                    ? ["香菜", "洋葱", "鱼肉", "鸡蛋", "牛肉", "葱", "鸡肉"]
+                    : habits
+                  ).map((x) =>
+                    btn(
+                      x,
+                      () =>
+                        T(
+                          sel.includes(x)
+                            ? sel.filter((k) => k !== x)
+                            : [...sel, x],
+                        ),
+                      sel.includes(x) ? "yellow" : "",
+                    ),
+                  )}
+                </div>
                 <input
+                  aria-label="自定义名称"
                   placeholder="输入自定义名称"
                   value={custom}
                   onChange={(e) => C(e.target.value)}
@@ -970,7 +1059,7 @@ function AppShell() {
                   },
                   "primary",
                 )}
-              </>
+              </div>
             ) : (
               <>
                 <div className="summary">

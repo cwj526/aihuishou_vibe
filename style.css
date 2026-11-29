@@ -714,9 +714,6 @@ input[type="range"] {
   font-size: 21px;
   font-weight: 750;
 }
-main[data-page="3"] > header {
-  justify-content: center;
-}
 .delivery-header svg {
   width: 23px;
   height: 23px;
@@ -1033,4 +1030,57 @@ main[data-page="0"] .app-content {
   background: white;
   margin-right: 6px;
   border: 1px solid #ebdfc3;
+}
+.noted-title {
+  font-size: 13px;
+  color: var(--secondary);
+  margin: 0 0 8px;
+}
+.habit-insights {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #fff8e1;
+  color: #614c2a;
+}
+.habit-insights h4 {
+  margin: 0 0 6px;
+}
+.habit-insights svg {
+  width: 15px;
+  height: 15px;
+}
+.habit-insights p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  font-size: 13px;
+}
+.habit-insights .right {
+  color: inherit;
+}
+.pref-fields {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.pref-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pref-fields input {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 0 12px;
+  font-size: 16px;
+}
+.pref-fields .primary {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
 }
