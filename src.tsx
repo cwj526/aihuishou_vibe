@@ -20,9 +20,18 @@ import {
 import React, { useState as S } from "react";
 import { IPhone17Frame } from "./iPhone17Frame";
 import { createRoot } from "react-dom/client";
-import { meals, labels, fresh, habits } from "./data";
+import { meals, labels, fresh, habits, deliveredPrice } from "./data";
 import "./style.css";
-import { Diary, OrderDetail, weeks, type LunchOrder } from "./diary";
+import {
+  Diary,
+  OrderDetail,
+  weeks,
+  completedOrders,
+  latestMeal,
+  lastMealLabel,
+  selection,
+  type LunchOrder,
+} from "./diary";
 const pages = ["今天午饭吃什么", "今日午餐提案", "午餐日记", "我的"],
   icons = [Zap, Wallet, Leaf, Shuffle, BriefcaseBusiness, Gift],
   week = weeks[0].orders.map((o) => o.meal.i),
@@ -46,7 +55,7 @@ type Proposal = {
   noodle: boolean;
   ids: number[];
   skipped: number[];
-  extras: string[];
+  priority: "price" | "eta" | null;
 };
 const adjustments = ["再便宜一点", "送快一点", "换一批看看"];
 const replies = [
@@ -132,6 +141,7 @@ function AppShell() {
   }, [order]);
   const content = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
+    const returning = page === 0 && delivery.current === 1;
     if (page < 2) delivery.current = page;
     const el = content.current;
     if (el)
@@ -139,6 +149,10 @@ function AppShell() {
         page === 0 && turns.length
           ? (chatScroll.current ?? el.scrollHeight)
           : 0;
+    if (returning && activeId && activeId !== turns.at(-1)?.id)
+      document
+        .getElementById("turn-" + activeId)
+        ?.scrollIntoView({ block: "nearest" });
   }, [page, turns.length]);
   const profileScroll = React.useRef(0);
   React.useLayoutEffect(() => {
@@ -175,8 +189,18 @@ function AppShell() {
   const pending = React.useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
-  const [extras, setExtras] = S<string[]>([]),
-    [draftExtras, setDraftExtras] = S<string[]>([]);
+  const [selections, setSelections] = S<LunchOrder[]>([]);
+  const workingLatest = React.useRef<Proposal | null>(null);
+  const [viewIds, setViewIds] = S<number[] | null>(null);
+  const diaryTarget = React.useRef<string | null>(null);
+  React.useLayoutEffect(() => {
+    if (page === 2 && !order && weekIndex === 0 && diaryTarget.current) {
+      document
+        .getElementById(diaryTarget.current)
+        ?.scrollIntoView({ block: "center" });
+      diaryTarget.current = null;
+    }
+  }, [page, order, weekIndex]);
   React.useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") M("");
@@ -213,7 +237,7 @@ function AppShell() {
     if (busy) return;
     setDraft(null);
     B(true);
-    const prev = turns.at(-1);
+    const prev = workingLatest.current ?? turns.at(-1);
     const patch = i >= 12 && !!prev;
     const filters = patch
       ? { ...prev.filters }
@@ -227,13 +251,14 @@ function AppShell() {
       filters.lo = Math.min(filters.lo, 30);
       filters.hi = 30;
     }
-    if (i === 14) filters.sort = "价格最低";
-    if (i === 15) filters.sort = "配送最快";
+    const priority =
+      i === 14 ? "price" : i === 15 ? "eta" : patch ? prev.priority : null;
+    if (priority) filters.sort = "智能推荐";
     const skipped = patch ? [...prev.skipped] : [];
     if (i === 16 && prev) skipped.push(...prev.ids.slice(0, 3));
     const intent = patch ? prev.scene : i,
       wantNoodles = i === 12 || (patch && prev.noodle);
-    const ids = recommend(filters, intent, wantNoodles, skipped).map(
+    const ids = recommend(filters, intent, wantNoodles, skipped, priority).map(
       (m) => m.i,
     );
     const turn: Proposal = {
@@ -249,10 +274,11 @@ function AppShell() {
       noodle: wantNoodles,
       ids,
       skipped,
-      extras: patch ? prev.extras : [],
+      priority,
     };
     chatScroll.current = null;
     setTurns((history) => [...history, turn]);
+    workingLatest.current = turn;
     activate(turn);
     pending.current = setTimeout(() => {
       B(false);
@@ -264,7 +290,7 @@ function AppShell() {
     F({ ...t.filters });
     U(t.scene);
     N(t.noodle);
-    setExtras([...t.extras]);
+    setViewIds(null);
   }
   function score(m: (typeof meals)[number], scene: number, noodle: boolean) {
     const has = (s: string) => Number(m.tags.includes(s));
@@ -307,13 +333,24 @@ function AppShell() {
         habit.includes("高蛋白质") &&
           ["鸡蛋", "鱼肉", "鸡肉", "牛肉"].some((x) => m.tags.includes(x)),
       ) +
+      Math.max(
+        -1.5,
+        Math.min(
+          1.5,
+          [...completedOrders, ...selections]
+            .filter((o) => o.meal.i === m.i)
+            .reduce((n, o) => n + (votes[o.id] ?? 0), 0) * 1.5,
+        ),
+      ) +
       2 / (1 + Math.abs(budget - m.p - m.fee))
     );
   }
   function allowed(m: (typeof meals)[number]) {
     return (
       !ban.some((x) => m.ingredients.includes(x)) &&
-      !(habit.includes(habits[0]) && m.mainDishId === "tomato_beef")
+      !(
+        habit.includes(habits[0]) && m.mainDishId === latestMeal.meal.mainDishId
+      )
     );
   }
   function recommend(
@@ -321,38 +358,63 @@ function AppShell() {
     scene: number,
     noodle: boolean,
     skipped: number[],
+    priority: Proposal["priority"] = null,
   ) {
+    function match(m: (typeof meals)[number]) {
+      if (noodle) return Number(m.tags.includes("面条"));
+      if ([8, 9].includes(scene))
+        return (
+          Number(m.tags.includes("鱼肉")) * 2 +
+          Number(scene === 8 && m.tags.includes("少油"))
+        );
+      if (scene === 3)
+        return (
+          Number(m.tags.includes("少油")) + Number(m.tags.includes("蔬菜"))
+        );
+      if (scene === 11) return Number(m.tags.includes("清淡"));
+      if (scene === 5) return Number(m.tags.includes("方便食用"));
+      if (scene === 4) return -week.filter((id) => meals[id].c === m.c).length;
+      if (scene === 6) return m.r;
+      return 0;
+    }
     return meals
       .filter(
         (m) =>
           allowed(m) &&
           !skipped.includes(m.i) &&
-          m.p + m.fee >= f.lo &&
-          m.p + m.fee <= f.hi &&
+          deliveredPrice(m) >= f.lo &&
+          deliveredPrice(m) <= f.hi &&
           (!f.t || m.t <= f.t) &&
           (f.c === "全部" || f.c === m.c),
       )
       .sort((a, b) =>
         f.sort === "价格最低"
-          ? a.p + a.fee - b.p - b.fee
+          ? deliveredPrice(a) - deliveredPrice(b)
           : f.sort === "配送最快"
             ? a.t - b.t
             : f.sort === "评分最高"
               ? b.r - a.r
-              : score(b, scene, noodle) - score(a, scene, noodle),
+              : match(b) - match(a) ||
+                (priority === "price"
+                  ? deliveredPrice(a) - deliveredPrice(b)
+                  : priority === "eta"
+                    ? a.t - b.t
+                    : 0) ||
+                score(b, scene, noodle) - score(a, scene, noodle),
       );
   }
   const active = turns.find((t) => t.id === activeId);
   const visibleMeals = (t: Proposal) =>
     t.ids.map((id) => meals[id]).filter(allowed);
-  const list = active ? visibleMeals(active) : recommend(f, scene, noodle, []);
+  const list = active
+    ? (viewIds ?? active.ids).map((id) => meals[id]).filter(allowed)
+    : recommend(f, scene, noodle, []);
   const edit = (s: string) => {
       M(s);
       C("");
-      T([]);
+      T([...(s === "我的忌口" ? ban : habit)]);
     },
     panel = (s: string) => {
-      setDraftExtras([...extras]);
       D({ ...f });
       M(s);
     },
@@ -374,43 +436,36 @@ function AppShell() {
       </button>
     );
   const priceText = f.lo ? `¥${f.lo}–${f.hi}` : `¥${f.hi}以内`;
-  function demoOptions(items: string[]) {
-    return (
-      <div className="choices">
-        {items.map((x) =>
-          btn(
-            x,
-            () =>
-              setDraftExtras(
-                draftExtras.includes(x)
-                  ? draftExtras.filter((k) => k !== x)
-                  : [...draftExtras, x],
-              ),
-            draftExtras.includes(x) ? "selected" : "",
-          ),
-        )}
-      </div>
-    );
-  }
+  const fish = !noodle && [8, 9].includes(scene);
+  const hidden = (viewIds ?? active?.ids ?? []).filter((id) =>
+    ban.some((x) => meals[id].ingredients.includes(x)),
+  );
+  const hiddenBy = ban.filter((x) =>
+    hidden.some((id) => meals[id].ingredients.includes(x)),
+  );
+  const sortSummary =
+    f.sort !== "智能推荐"
+      ? "全部候选 · " + f.sort
+      : (fish ? "优先鱼类 · " : "") +
+        (active?.priority === "price"
+          ? "同等匹配按含配送总价升序"
+          : active?.priority === "eta"
+            ? "同等匹配按送达时间升序"
+            : "结合口味与用餐习惯");
   function reason(m: (typeof meals)[number]) {
-    if (noodle && m.tags.includes("面条"))
-      return "已换成你想吃的面条，预计" + m.t + "分钟送达。";
-    if (!noodle && [8, 9].includes(scene) && m.tags.includes("鱼肉"))
-      return (
-        "今天想吃鱼，这份" +
-        (m.tags.includes("少油") ? "少油，" : "") +
-        "预计" +
-        m.t +
-        "分钟送达。"
-      );
-    if (scene === 4 && !week.some((id) => meals[id].c === m.c))
-      return "本周午餐日记里还没吃过" + m.c + "，今天换个口味。";
-    if (scene === 7 && m.count) return "你曾点过这份午餐" + m.count + "次。";
-    if ([3, 8, 11].includes(scene) && m.tags.includes("少油"))
-      return "这份套餐少油，适合今天的口味。";
-    if (m.p + m.fee <= budget)
-      return "含配送共" + (m.p + m.fee) + "元，在你的单餐预算内。";
-    return "搭配时蔬和主食，预计" + m.t + "分钟送达。";
+    if (fish)
+      return m.tags.includes("鱼肉")
+        ? m.tags.includes("少油") && (scene === 8 || habit.includes("少油少炸"))
+          ? "鱼类优先，也符合少油偏好。"
+          : "符合本轮鱼类偏好。"
+        : "其他备选：符合筛选条件，主菜为非鱼类。";
+    if (noodle && m.tags.includes("面条")) return "符合这次换面条的需求。";
+    if (scene === 5 && m.tags.includes("方便食用")) return "适合在工位食用。";
+    if (habit.includes("少油少炸") && m.tags.includes("少油"))
+      return "符合已备注的少油偏好。";
+    if (habit.includes(habits[0]))
+      return "与上次的" + latestMeal.items[0].name + "主菜不同。";
+    return "符合当前筛选条件。";
   }
   const suggestions = ["高蛋白质", "外国菜系优先"].filter(
     (x) => !used.includes(x) && !habit.includes(x),
@@ -483,7 +538,10 @@ function AppShell() {
             </div>
             <div className="greeting">
               <img src="/lunch-buddy.png" alt="" />
-              <p>昨天吃了番茄牛腩饭，今天帮你换个口味吧～</p>
+              <p>
+                {lastMealLabel(latestMeal.date)}吃了{latestMeal.items[0].name}
+                ，今天想怎么吃？
+              </p>
             </div>
             <section className="scenarios">
               <h2>
@@ -523,7 +581,7 @@ function AppShell() {
             {turns.map((t) => {
               const items = visibleMeals(t);
               return (
-                <div className="chat-turn" key={t.id}>
+                <div className="chat-turn" id={"turn-" + t.id} key={t.id}>
                   <p className="bubble">{t.request}</p>
                   <div className="greeting">
                     <img src="/lunch-buddy.png" alt="午餐搭子" />
@@ -560,7 +618,7 @@ function AppShell() {
             })}
             {turns.length > 0 && (
               <div className="follow-ups">
-                <p>如果还没想好，也可以让我再调整一下。</p>
+                <p>继续调整第 {turns.length} 份提案</p>
                 {adjustments.map((x, i) => (
                   <button key={x} disabled={busy} onClick={() => send(i + 14)}>
                     {x}
@@ -594,24 +652,27 @@ function AppShell() {
               )}
             </div>
             <aside>
-              为你推荐 <strong>{list.length}</strong> 份午餐
+              {sortSummary} · {list.length}份
             </aside>
+            {!!hidden.length && (
+              <p className="result-note">
+                已按当前忌口（{hiddenBy.join("、")}）隐藏{hidden.length}份。
+              </p>
+            )}
             {list.map((m) => (
               <article className="meal" key={m.i}>
                 {img(m.i)}
                 <div>
-                  <label className="shop">{m.shop}</label>
                   <h3>{m.name}</h3>
-                  <p>
-                    {m.c} · 人均¥{m.p + 3}
+                  <p className="contents">
+                    {m.contents.replaceAll("·", " ＋ ")}
                   </p>
                   <small>
-                    {m.r}分　月售 {230 + m.i * 41}　{m.t}分钟
+                    {m.shop} · 预计{m.t}分钟
                   </small>
-                  <p>{m.contents}</p>
                   <footer>
-                    <strong>¥{m.p}</strong>
-                    <small>配送¥{m.fee}</small>
+                    <small>含配送</small>
+                    <strong>¥{deliveredPrice(m)}</strong>
                     {btn(
                       "就吃它",
                       () => {
@@ -630,7 +691,12 @@ function AppShell() {
             ))}
             {!list.length && (
               <section>
-                暂无符合条件的午餐 {btn("调整筛选", () => panel("全部筛选"))}
+                暂无符合条件的午餐。当前价格区间 ¥{f.lo}–{f.hi}
+                {f.t ? "、" + f.t + "分钟内" : ""}
+                {f.c !== "全部" ? "、" + f.c : ""}
+                {ban.length ? "，同时避开" + ban.join("、") : ""}
+                ；这些条件下没有可展示的组合。{" "}
+                {btn("调整筛选", () => panel("全部筛选"))}
               </section>
             )}
           </>
@@ -646,6 +712,7 @@ function AppShell() {
             />
           ) : (
             <Diary
+              selections={selections}
               index={weekIndex}
               change={setWeek}
               feedback={votes}
@@ -690,8 +757,7 @@ function AppShell() {
                     )}
                     {[1, 2].includes(i) && (
                       <button className="right" onClick={() => edit(s)}>
-                        <Plus />
-                        添加
+                        编辑
                       </button>
                     )}
                   </h2>
@@ -731,6 +797,11 @@ function AppShell() {
                           "tag",
                         ),
                       )}
+                      {i === 2 && habit.some((x) => !habits.includes(x)) && (
+                        <p>
+                          <small>自定义备注已记录，仅预设习惯参与排序。</small>
+                        </p>
+                      )}
                       {i === 2 && (
                         <div className="habit-insights">
                           <h4>
@@ -741,9 +812,31 @@ function AppShell() {
                           )}
                           {suggestions.map((x) => (
                             <p key={x}>
-                              {x}
+                              <span>
+                                {x}
+                                <small className="habit-evidence">
+                                  {x === "高蛋白质"
+                                    ? "本周 " +
+                                      weeks[0].orders.filter((o) =>
+                                        o.meal.ingredients.includes("牛肉"),
+                                      ).length +
+                                      " 顿含牛肉"
+                                    : "本周尝过" +
+                                      [
+                                        ...new Set(
+                                          weeks[0].orders
+                                            .map((o) => o.meal.c)
+                                            .filter((c) =>
+                                              ["西餐", "日料", "韩餐"].includes(
+                                                c,
+                                              ),
+                                            ),
+                                        ),
+                                      ].join("、")}
+                                </small>
+                              </span>
                               {btn(
-                                "＋ 添加",
+                                "采纳",
                                 () => {
                                   H([...habit, x]);
                                   Y([...used, x]);
@@ -769,7 +862,7 @@ function AppShell() {
             disabled={busy}
             onClick={() => M("选择预设需求")}
           >
-            {draft === null ? "试着告诉我你的想法..." : labels[draft]}
+            {draft === null ? "选一句今天的需求" : labels[draft]}
           </button>
           <button
             aria-label="发送需求"
@@ -872,17 +965,6 @@ function AppShell() {
                 {modal === "全部筛选" && (
                   <>
                     <h4>
-                      省钱福利 <small>仅展示</small>
-                    </h4>
-                    <div className="options muted">
-                      {demoOptions([
-                        "神券商家",
-                        "新客立减",
-                        "免配送费",
-                        "0元起送",
-                      ])}
-                    </div>
-                    <h4>
                       午餐价格 <small>含配送费</small>
                     </h4>
                     <div className="ends">
@@ -919,7 +1001,7 @@ function AppShell() {
                         />
                       ))}
                     </div>
-                    <h4>配送速度及距离</h4>
+                    <h4>配送时间</h4>
                     {[0, 30, 40, 50].map((t) =>
                       btn(
                         t ? t + "分钟" : "不限",
@@ -929,8 +1011,6 @@ function AppShell() {
                     )}
                   </>
                 )}
-                {modal === "全部筛选" &&
-                  demoOptions(["1公里内", "2公里内", "3公里内", "5公里内"])}
                 {modal === "分类" && (
                   <>
                     <h4>菜品分类</h4>
@@ -960,36 +1040,13 @@ function AppShell() {
                     )}
                   </>
                 )}
-                {modal === "全部筛选" && (
-                  <>
-                    <h4>
-                      商家特色 <small>仅展示</small>
-                    </h4>
-                    {demoOptions([
-                      "堂食店",
-                      "新商家",
-                      "美团配送",
-                      "去自取",
-                      "跨天预定",
-                      "线上开票",
-                      "赠准时宝",
-                      "放心吃",
-                    ])}
-                    <h4>
-                      品质 <small>仅展示</small>
-                    </h4>
-                    {demoOptions(["必点榜", "点评高分", "4.6分以上"])}
-                  </>
-                )}
                 <div className="actions">
                   {btn("重置", () => {
                     D({ ...fresh });
-                    setDraftExtras([]);
                   })}
                   {btn(
                     "完成",
                     () => {
-                      setExtras([...draftExtras]);
                       F(d);
                       if (active) {
                         const ids = recommend(
@@ -997,19 +1054,15 @@ function AppShell() {
                           scene,
                           noodle,
                           active.skipped,
+                          active.priority,
                         ).map((m) => m.i);
-                        setTurns((ts) =>
-                          ts.map((t) =>
-                            t.id === active.id
-                              ? {
-                                  ...t,
-                                  filters: { ...d },
-                                  ids,
-                                  extras: [...draftExtras],
-                                }
-                              : t,
-                          ),
-                        );
+                        setViewIds(ids);
+                        if (active.id === turns.at(-1)?.id)
+                          workingLatest.current = {
+                            ...active,
+                            filters: { ...d },
+                            ids,
+                          };
                       }
                       M("");
                     },
@@ -1020,10 +1073,22 @@ function AppShell() {
             ) : ["我的忌口", "饮食习惯"].includes(modal) ? (
               <div className="pref-fields">
                 <div className="pref-options">
-                  {(modal === "我的忌口"
-                    ? ["香菜", "洋葱", "鱼肉", "鸡蛋", "牛肉", "葱", "鸡肉"]
-                    : habits
-                  ).map((x) =>
+                  {[
+                    ...new Set(
+                      modal === "我的忌口"
+                        ? [
+                            ...ban,
+                            "香菜",
+                            "洋葱",
+                            "鱼肉",
+                            "鸡蛋",
+                            "牛肉",
+                            "葱",
+                            "鸡肉",
+                          ]
+                        : [...habit, ...habits],
+                    ),
+                  ].map((x) =>
                     btn(
                       x,
                       () =>
@@ -1043,16 +1108,10 @@ function AppShell() {
                   onChange={(e) => C(e.target.value)}
                 />
                 {btn(
-                  "确认添加",
+                  "保存",
                   () => {
                     const next = [
-                      ...new Set(
-                        [
-                          ...(modal === "我的忌口" ? ban : habit),
-                          ...sel,
-                          custom.trim(),
-                        ].filter(Boolean),
-                      ),
+                      ...new Set([...sel, custom.trim()].filter(Boolean)),
                     ];
                     modal === "我的忌口" ? X(next) : H(next);
                     M("");
@@ -1070,16 +1129,39 @@ function AppShell() {
                     <small>{meals[pick].contents}</small>
                   </div>
                 </div>
-                <p>预计合计 ¥{meals[pick].p + meals[pick].fee}</p>
+                {order && <p>上次实付 ¥{order.paid.toFixed(2)}</p>}
+                <p>
+                  本次餐品 ¥{meals[pick].p} ＋ 配送 ¥{meals[pick].fee}
+                </p>
+                <p>预计合计 ¥{deliveredPrice(meals[pick])}</p>
                 {modal === "确认午餐" ? (
                   <div className="actions">
                     {btn("取消", () => M(""))}
-                    {btn("模拟确认", () => M("已模拟选定今日午餐"), "yellow")}
+                    {btn(
+                      "模拟确认",
+                      () => {
+                        const record = selection(pick);
+                        setSelections((prev) => [
+                          record,
+                          ...prev.filter((o) => o.id !== record.id),
+                        ]);
+                        M("已模拟选定今日午餐");
+                      },
+                      "yellow",
+                    )}
                   </div>
                 ) : (
                   <>
                     {btn("返回首页", () => go(0))}
-                    {btn("查看午餐日记", () => go(2), "yellow")}
+                    {btn(
+                      "查看午餐日记",
+                      () => {
+                        setWeek(0);
+                        diaryTarget.current = "selected-" + pick;
+                        go(2);
+                      },
+                      "yellow",
+                    )}
                   </>
                 )}
               </>

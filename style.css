@@ -1084,3 +1084,30 @@ main[data-page="0"] .app-content {
   min-height: 44px;
   margin: 0;
 }
+
+.meal .contents {
+  font-size: 13px;
+  color: var(--ink);
+  margin: 3px 0;
+}
+.meal footer {
+  background: transparent;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.meal footer strong {
+  white-space: nowrap;
+}
+.meal .red {
+  white-space: nowrap;
+}
+.result-note {
+  margin: 4px 16px 10px;
+  font-size: 13px;
+  color: #74511b;
+}
+.habit-evidence {
+  display: block;
+  font-size: 11px;
+}

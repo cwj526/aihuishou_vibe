@@ -5,7 +5,7 @@ import {
   ThumbsUp,
   ThumbsDown,
 } from "lucide-react";
-import { meals } from "./data";
+import { meals, deliveredPrice } from "./data";
 import "./diary.css";
 
 function item(name: string, image: string, unitPrice: number, quantity = 1) {
@@ -32,6 +32,8 @@ function order(
     discount = packing + delivery;
   return {
     day,
+    date: "2026-11-" + String(day).padStart(2, "0"),
+    selected: false,
     orderTime,
     meal,
     items,
@@ -107,15 +109,53 @@ export const weeks = [
   },
 ];
 export type LunchOrder = ReturnType<typeof order>;
+export const completedOrders = weeks
+  .flatMap((w) => w.orders)
+  .sort((a, b) => (b.date + b.orderTime).localeCompare(a.date + a.orderTime));
+export const latestMeal = completedOrders[0];
+export function lastMealLabel(date: string, now = new Date()) {
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  const local = [
+    yesterday.getFullYear(),
+    String(yesterday.getMonth() + 1).padStart(2, "0"),
+    String(yesterday.getDate()).padStart(2, "0"),
+  ].join("-");
+  return date === local ? "昨天" : "上次午餐";
+}
+export function selection(mealId: number): LunchOrder {
+  const meal = meals[mealId],
+    now = new Date();
+  return {
+    ...order(
+      now.getDate(),
+      now.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" }),
+      mealId,
+      whole(mealId, meal.p),
+    ),
+    date: [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0"),
+    ].join("-"),
+    id: "selected-" + mealId,
+    selected: true,
+    packing: 0,
+    discount: 0,
+    paid: deliveredPrice(meal),
+  };
+}
 const money = (v: number) => "¥" + v.toFixed(2);
 export function Diary({
   index,
+  selections,
   change,
   feedback,
   vote,
   open,
 }: {
   index: number;
+  selections: LunchOrder[];
   change: (i: number) => void;
   feedback: Record<string, number>;
   vote: (id: string, v: number) => void;
@@ -176,14 +216,18 @@ export function Diary({
       </section>
       <div className="records-head">
         <h2>每日午餐记录</h2>
-        <small>共 {orders.length} 顿</small>
+        <small>已完成 {orders.length} 顿</small>
       </div>
-      {orders.map((o) => (
-        <article key={o.id} className="record">
+      {[...(index === 0 ? selections : []), ...orders].map((o) => (
+        <article key={o.id} id={o.id} className="record">
           <div className="record-heading">
             <img
               className="shop-logo"
-              src={"/shop-logos/" + o.meal.shop + ".svg"}
+              src={
+                o.selected
+                  ? o.items[0].image
+                  : "/shop-logos/" + o.meal.shop + ".svg"
+              }
               alt=""
             />
             <div>
@@ -192,16 +236,13 @@ export function Diary({
                 <ChevronRight />
               </b>
               <small className="record-time">
-                11月{o.day}日 周
-                {
-                  "日一二三四五六"[
-                    new Date(Date.UTC(2026, 10, o.day)).getUTCDay()
-                  ]
-                }{" "}
+                {o.selected
+                  ? "本次会话"
+                  : `11月${o.day}日 周${"日一二三四五六"[new Date(o.date + "T12:00:00").getDay()]}`}{" "}
                 {o.orderTime}
               </small>
             </div>
-            <small>已完成</small>
+            <small>{o.selected ? "模拟选定" : "已完成"}</small>
           </div>
           <div className="record-main">
             <div className="record-items">
@@ -214,7 +255,9 @@ export function Diary({
             </div>
             <div className="record-link">
               <b>{money(o.paid)}</b>
-              <small>共{o.quantity}件</small>
+              <small>
+                {o.selected ? "预计含配送" : "共" + o.quantity + "件"}
+              </small>
             </div>
           </div>
           <div className="feedback">
@@ -228,9 +271,11 @@ export function Diary({
                 {v === 1 ? <ThumbsUp /> : <ThumbsDown />}
               </button>
             ))}
-            <button className="view-order" onClick={() => open(o)}>
-              查看订单
-            </button>
+            {!o.selected && (
+              <button className="view-order" onClick={() => open(o)}>
+                查看订单
+              </button>
+            )}
           </div>
         </article>
       ))}

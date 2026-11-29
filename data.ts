@@ -64,3 +64,7 @@ export const habits = [
   "荤素搭配",
   "外国菜系优先",
 ];
+
+export function deliveredPrice(meal: (typeof meals)[number]) {
+  return meal.p + meal.fee;
+}
