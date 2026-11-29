@@ -18,6 +18,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import React, { useState as S } from "react";
+import { IPhone17Frame } from "./iPhone17Frame";
 import { createRoot } from "react-dom/client";
 import { meals, labels, fresh, habits } from "./data";
 import "./style.css";
@@ -59,19 +60,21 @@ function App() {
     [custom, C] = S(""),
     [votes, Q] = S<Record<number, number>>({}),
     [used, Y] = S<string[]>([]);
+  const content = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    content.current?.scrollTo(0, 0);
+  }, [page]);
   const pending = React.useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   );
   const [extras, setExtras] = S<string[]>([]),
     [draftExtras, setDraftExtras] = S<string[]>([]);
   React.useEffect(() => {
-    document.body.style.overflow = modal ? "hidden" : "";
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") M("");
     };
     window.addEventListener("keydown", key);
     return () => {
-      document.body.style.overflow = "";
       window.removeEventListener("keydown", key);
     };
   }, [modal]);
@@ -91,7 +94,7 @@ function App() {
     M("");
     location.hash = ["", "proposal", "diary", "me"][i];
     P(i);
-    window.scrollTo(0, 0);
+    content.current?.scrollTo(0, 0);
   }
   function send(i: number) {
     if (busy) return;
@@ -109,7 +112,7 @@ function App() {
       });
     } else if (i === 12) N(true);
     else F({ ...f, lo: Math.min(f.lo, 30), hi: 30 });
-    window.scrollTo(0, 0);
+    content.current?.scrollTo(0, 0);
     pending.current = setTimeout(() => {
       B(false);
       go(1);
@@ -249,327 +252,333 @@ function App() {
         <strong>{pages[page]}</strong>
         <small>演示数据</small>
       </header>
-      {page === 0 ? (
-        <>
-          {!msgs.length ? (
-            <>
-              <section className="hero">
-                <div>
-                  <label>
-                    <Sparkles /> 午餐搭子 · 模拟 AI
-                  </label>
-                  <h1>
-                    今天午饭，
-                    <br />
-                    我来安排。
-                  </h1>
-                </div>
-                <img src="/bowl.svg" alt="米饭搭子" />
-              </section>
-              <section className="welcome">
-                <div className="chat">
-                  <img src="/bowl.svg" alt="搭子" />
-                  <p>昨天吃了番茄牛腩饭，今天帮你换个口味吧。</p>
-                </div>
-                {btn(labels[0], () => send(0), "primary")}
-              </section>
-              <section>
-                <h2>今天想怎么吃？</h2>
-                <div className="quick">
-                  {icons.map((Icon, i) => (
-                    <button key={i} onClick={() => send(i + 1)}>
-                      <span className={"tile tone" + i}>
-                        <Icon />
-                      </span>
-                      <span>
-                        <b>{labels[i + 1]}</b>
-                        <small>
-                          {
-                            [
-                              "优先快速送达",
-                              "20元以内有主食",
-                              "少油多蔬菜",
-                              "口味清淡些",
-                              "方便在工位吃",
-                              "挑一份高分餐",
-                            ][i]
-                          }
-                        </small>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <button className="wide" onClick={() => send(7)}>
-                  <History />
-                  {labels[7]}
-                  <ChevronRight />
-                </button>
-              </section>
-              <section>
-                <h2>选择一句话体验</h2>
-                {labels.slice(8, 12).map((x, i) => (
-                  <button
-                    className="sentence"
-                    key={x}
-                    onClick={() => send(i + 8)}
-                  >
-                    <MessageCircle />
-                    {x}
-                    <ChevronRight />
-                  </button>
-                ))}
-              </section>
-            </>
-          ) : (
-            <section className="conversation">
-              <label>
-                <Sparkles /> 午餐搭子 · 模拟 AI
-              </label>
-              {msgs.map((x, i) => (
-                <React.Fragment key={i}>
-                  <p className="bubble">{x}</p>
+      <div className="app-content" ref={content} inert={!!modal}>
+        {page === 0 ? (
+          <>
+            {!msgs.length ? (
+              <>
+                <section className="hero">
+                  <div>
+                    <label>
+                      <Sparkles /> 午餐搭子 · 模拟 AI
+                    </label>
+                    <h1>
+                      今天午饭，
+                      <br />
+                      我来安排。
+                    </h1>
+                  </div>
+                  <img src="/bowl.svg" alt="米饭搭子" />
+                </section>
+                <section className="welcome">
                   <div className="chat">
                     <img src="/bowl.svg" alt="搭子" />
-                    <p>
-                      {busy && i === msgs.length - 1
-                        ? "正在整理你的午餐需求…"
-                        : "收到，已按这次的需求整理午餐提案。"}
-                    </p>
+                    <p>昨天吃了番茄牛腩饭，今天帮你换个口味吧。</p>
                   </div>
-                </React.Fragment>
-              ))}
-              {!busy && (
-                <>
-                  {btn("查看上次提案", () => go(1), "primary")}
-                  <h4>调整这份提案</h4>
-                  {[12, 13].map((i) => btn(labels[i], () => send(i)))}
-                  {btn(
-                    "重新选择",
-                    () => {
-                      A([]);
-                      F(fresh);
-                      U(0);
-                      N(false);
-                      setExtras([]);
-                    },
-                    "wide",
-                  )}
-                </>
-              )}
-            </section>
-          )}
-        </>
-      ) : page === 1 ? (
-        <>
-          <div className="filters">
-            <div>
-              {[f.sort, f.c === "全部" ? "菜品分类" : f.c, "全部筛选"].map(
-                (x, i) => (
-                  <button
-                    key={i}
-                    onClick={() => panel(["排序", "分类", "全部筛选"][i])}
-                  >
-                    {x}
-                    {i === 2 ? <SlidersHorizontal /> : <ChevronDown />}
+                  {btn(labels[0], () => send(0), "primary")}
+                </section>
+                <section>
+                  <h2>今天想怎么吃？</h2>
+                  <div className="quick">
+                    {icons.map((Icon, i) => (
+                      <button key={i} onClick={() => send(i + 1)}>
+                        <span className={"tile tone" + i}>
+                          <Icon />
+                        </span>
+                        <span>
+                          <b>{labels[i + 1]}</b>
+                          <small>
+                            {
+                              [
+                                "优先快速送达",
+                                "20元以内有主食",
+                                "少油多蔬菜",
+                                "口味清淡些",
+                                "方便在工位吃",
+                                "挑一份高分餐",
+                              ][i]
+                            }
+                          </small>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  <button className="wide" onClick={() => send(7)}>
+                    <History />
+                    {labels[7]}
+                    <ChevronRight />
                   </button>
-                ),
-              )}
-            </div>
-            {(f.lo > 0 || f.hi < 80 || f.t > 0) && (
-              <div className="applied">
-                {(f.lo > 0 || f.hi < 80) &&
-                  btn(priceText, () => panel("全部筛选"))}
-                {f.t > 0 && btn(f.t + "分钟内", () => panel("全部筛选"))}
-              </div>
-            )}
-          </div>
-          <aside>
-            为你推荐 <strong>{list.length}</strong> 份午餐
-          </aside>
-          {list.map((m) => (
-            <article className="meal" key={m.i}>
-              {img(m.i)}
-              <div>
-                <label className="shop">{m.shop}</label>
-                <h3>{m.name}</h3>
-                <p>
-                  {m.c} · 人均¥{m.p + 3}
-                </p>
-                <small>
-                  {m.r}分　月售 {230 + m.i * 41}　{m.t}分钟
-                </small>
-                <p>{m.contents}</p>
-                <footer>
-                  <strong>¥{m.p}</strong>
-                  <small>配送¥{m.fee}</small>
-                  {btn(
-                    "就吃它",
-                    () => {
-                      K(m.i);
-                      M("确认午餐");
-                    },
-                    "red",
-                  )}
-                </footer>
-              </div>
-              <div className="reason">
-                <Sparkles />
-                {reason(m)}
-              </div>
-            </article>
-          ))}
-          {!list.length && (
-            <section>
-              暂无符合条件的午餐 {btn("调整筛选", () => panel("全部筛选"))}
-            </section>
-          )}
-        </>
-      ) : page === 2 ? (
-        <>
-          <section className="report">
-            <label>本周午餐报告</label>
-            <p>11月23日 — 11月29日</p>
-            <div className="stats">
-              {["128|本周花费 / 元", "25.6|每餐均价 / 元", "5|记录 / 顿"].map(
-                (x) => (
-                  <div key={x}>
-                    <b>{x.split("|")[0]}</b>
-                    {x.split("|")[1]}
-                  </div>
-                ),
-              )}
-            </div>
-            <div className="review">
-              <label>
-                <Sparkles /> AI 本周评价
-              </label>
-              <h2>不重样的干饭达人</h2>
-              这周5顿午餐，5种不同主菜，平均每顿25.6元。工作可以重复，午饭可不能天天重样。
-            </div>
-          </section>
-          <aside>每日午餐记录</aside>
-          {week.map((id, i) => (
-            <React.Fragment key={id}>
-              <div className="date">
-                11月{27 - i}日 · 周{"五四三二一"[i]}
-              </div>
-              <article className="order">
-                {img(id)}
-                <div>
-                  <label className="shop">{meals[id].shop}</label>
-                  <h3>{meals[id].name}</h3>
-                  <p>
-                    实付 <b>¥{paid[i]}</b>
-                  </p>
-                  {btn("查看订单", () => {
-                    K(id);
-                    M("历史订单");
-                  })}
-                </div>
-                <div className="feedback">
-                  这顿吃得怎么样？
-                  <span />
-                  {[1, -1].map((v) => (
+                </section>
+                <section>
+                  <h2>选择一句话体验</h2>
+                  {labels.slice(8, 12).map((x, i) => (
                     <button
-                      key={v}
-                      aria-label={v === 1 ? "赞" : "踩"}
-                      aria-pressed={votes[id] === v}
-                      onClick={() =>
-                        Q({ ...votes, [id]: votes[id] === v ? 0 : v })
-                      }
+                      className="sentence"
+                      key={x}
+                      onClick={() => send(i + 8)}
                     >
-                      {v === 1 ? <ThumbsUp /> : <ThumbsDown />}
+                      <MessageCircle />
+                      {x}
+                      <ChevronRight />
                     </button>
                   ))}
+                </section>
+              </>
+            ) : (
+              <section className="conversation">
+                <label>
+                  <Sparkles /> 午餐搭子 · 模拟 AI
+                </label>
+                {msgs.map((x, i) => (
+                  <React.Fragment key={i}>
+                    <p className="bubble">{x}</p>
+                    <div className="chat">
+                      <img src="/bowl.svg" alt="搭子" />
+                      <p>
+                        {busy && i === msgs.length - 1
+                          ? "正在整理你的午餐需求…"
+                          : "收到，已按这次的需求整理午餐提案。"}
+                      </p>
+                    </div>
+                  </React.Fragment>
+                ))}
+                {!busy && (
+                  <>
+                    {btn("查看上次提案", () => go(1), "primary")}
+                    <h4>调整这份提案</h4>
+                    {[12, 13].map((i) => btn(labels[i], () => send(i)))}
+                    {btn(
+                      "重新选择",
+                      () => {
+                        A([]);
+                        F(fresh);
+                        U(0);
+                        N(false);
+                        setExtras([]);
+                      },
+                      "wide",
+                    )}
+                  </>
+                )}
+              </section>
+            )}
+          </>
+        ) : page === 1 ? (
+          <>
+            <div className="filters">
+              <div>
+                {[f.sort, f.c === "全部" ? "菜品分类" : f.c, "全部筛选"].map(
+                  (x, i) => (
+                    <button
+                      key={i}
+                      onClick={() => panel(["排序", "分类", "全部筛选"][i])}
+                    >
+                      {x}
+                      {i === 2 ? <SlidersHorizontal /> : <ChevronDown />}
+                    </button>
+                  ),
+                )}
+              </div>
+              {(f.lo > 0 || f.hi < 80 || f.t > 0) && (
+                <div className="applied">
+                  {(f.lo > 0 || f.hi < 80) &&
+                    btn(priceText, () => panel("全部筛选"))}
+                  {f.t > 0 && btn(f.t + "分钟内", () => panel("全部筛选"))}
+                </div>
+              )}
+            </div>
+            <aside>
+              为你推荐 <strong>{list.length}</strong> 份午餐
+            </aside>
+            {list.map((m) => (
+              <article className="meal" key={m.i}>
+                {img(m.i)}
+                <div>
+                  <label className="shop">{m.shop}</label>
+                  <h3>{m.name}</h3>
+                  <p>
+                    {m.c} · 人均¥{m.p + 3}
+                  </p>
+                  <small>
+                    {m.r}分　月售 {230 + m.i * 41}　{m.t}分钟
+                  </small>
+                  <p>{m.contents}</p>
+                  <footer>
+                    <strong>¥{m.p}</strong>
+                    <small>配送¥{m.fee}</small>
+                    {btn(
+                      "就吃它",
+                      () => {
+                        K(m.i);
+                        M("确认午餐");
+                      },
+                      "red",
+                    )}
+                  </footer>
+                </div>
+                <div className="reason">
+                  <Sparkles />
+                  {reason(m)}
                 </div>
               </article>
-            </React.Fragment>
-          ))}
-        </>
-      ) : (
-        <>
-          {["我的忌口", "我的用餐排行", "饮食习惯", "午餐预算"].map((s, i) => (
-            <section key={s}>
-              <h2>
-                {s}
-                {[0, 2].includes(i) && (
-                  <button className="right" onClick={() => edit(s)}>
-                    <Plus />
-                    添加
-                  </button>
-                )}
-              </h2>
-              {i === 1 ? (
-                <>
-                  {rank.slice(0, more ? 5 : 3).map((id, j) => (
-                    <div className="rank" key={id}>
-                      <em>{j + 1}</em>
-                      {img(id)}
-                      <div>
-                        <b>{meals[id].name}</b>
-                        <p>{meals[id].shop}</p>
-                      </div>
-                      <small>{meals[id].count}次</small>
+            ))}
+            {!list.length && (
+              <section>
+                暂无符合条件的午餐 {btn("调整筛选", () => panel("全部筛选"))}
+              </section>
+            )}
+          </>
+        ) : page === 2 ? (
+          <>
+            <section className="report">
+              <label>本周午餐报告</label>
+              <p>11月23日 — 11月29日</p>
+              <div className="stats">
+                {["128|本周花费 / 元", "25.6|每餐均价 / 元", "5|记录 / 顿"].map(
+                  (x) => (
+                    <div key={x}>
+                      <b>{x.split("|")[0]}</b>
+                      {x.split("|")[1]}
                     </div>
-                  ))}
-                  {btn(more ? "收起" : "查看更多", () => E(!more), "wide")}
-                </>
-              ) : i === 3 ? (
-                <>
-                  <strong className="money">{budget}</strong> 元 / 餐左右
-                  <input
-                    type="range"
-                    aria-label="单餐预算"
-                    min="10"
-                    max="80"
-                    step="5"
-                    value={budget}
-                    onChange={(e) => V(+e.target.value)}
-                  />
-                  <div className="ends">
-                    <span>¥10</span>
-                    <span>¥80</span>
+                  ),
+                )}
+              </div>
+              <div className="review">
+                <label>
+                  <Sparkles /> AI 本周评价
+                </label>
+                <h2>不重样的干饭达人</h2>
+                这周5顿午餐，5种不同主菜，平均每顿25.6元。工作可以重复，午饭可不能天天重样。
+              </div>
+            </section>
+            <aside>每日午餐记录</aside>
+            {week.map((id, i) => (
+              <React.Fragment key={id}>
+                <div className="date">
+                  11月{27 - i}日 · 周{"五四三二一"[i]}
+                </div>
+                <article className="order">
+                  {img(id)}
+                  <div>
+                    <label className="shop">{meals[id].shop}</label>
+                    <h3>{meals[id].name}</h3>
+                    <p>
+                      实付 <b>¥{paid[i]}</b>
+                    </p>
+                    {btn("查看订单", () => {
+                      K(id);
+                      M("历史订单");
+                    })}
                   </div>
-                </>
-              ) : (
-                <>
-                  {(i === 0 ? ban : habit).map((x) =>
-                    btn(
-                      x + " ×",
-                      () =>
-                        i === 0
-                          ? X(ban.filter((k) => k !== x))
-                          : H(habit.filter((k) => k !== x)),
-                      "tag",
-                    ),
-                  )}
-                  {i === 2 && (
+                  <div className="feedback">
+                    这顿吃得怎么样？
+                    <span />
+                    {[1, -1].map((v) => (
+                      <button
+                        key={v}
+                        aria-label={v === 1 ? "赞" : "踩"}
+                        aria-pressed={votes[id] === v}
+                        onClick={() =>
+                          Q({ ...votes, [id]: votes[id] === v ? 0 : v })
+                        }
+                      >
+                        {v === 1 ? <ThumbsUp /> : <ThumbsDown />}
+                      </button>
+                    ))}
+                  </div>
+                </article>
+              </React.Fragment>
+            ))}
+          </>
+        ) : (
+          <>
+            {["我的忌口", "我的用餐排行", "饮食习惯", "午餐预算"].map(
+              (s, i) => (
+                <section key={s}>
+                  <h2>
+                    {s}
+                    {[0, 2].includes(i) && (
+                      <button className="right" onClick={() => edit(s)}>
+                        <Plus />
+                        添加
+                      </button>
+                    )}
+                  </h2>
+                  {i === 1 ? (
                     <>
-                      <hr />
-                      <h4>AI 发现的新习惯</h4>
-                      {["高蛋白质", "外国菜系优先"]
-                        .filter((x) => !used.includes(x) && !habit.includes(x))
-                        .map((x) => (
-                          <p key={x}>
-                            {x}
-                            {btn(
-                              "＋ 添加",
-                              () => {
-                                H([...habit, x]);
-                                Y([...used, x]);
-                              },
-                              "right",
-                            )}
-                          </p>
-                        ))}
+                      {rank.slice(0, more ? 5 : 3).map((id, j) => (
+                        <div className="rank" key={id}>
+                          <em>{j + 1}</em>
+                          {img(id)}
+                          <div>
+                            <b>{meals[id].name}</b>
+                            <p>{meals[id].shop}</p>
+                          </div>
+                          <small>{meals[id].count}次</small>
+                        </div>
+                      ))}
+                      {btn(more ? "收起" : "查看更多", () => E(!more), "wide")}
+                    </>
+                  ) : i === 3 ? (
+                    <>
+                      <strong className="money">{budget}</strong> 元 / 餐左右
+                      <input
+                        type="range"
+                        aria-label="单餐预算"
+                        min="10"
+                        max="80"
+                        step="5"
+                        value={budget}
+                        onChange={(e) => V(+e.target.value)}
+                      />
+                      <div className="ends">
+                        <span>¥10</span>
+                        <span>¥80</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {(i === 0 ? ban : habit).map((x) =>
+                        btn(
+                          x + " ×",
+                          () =>
+                            i === 0
+                              ? X(ban.filter((k) => k !== x))
+                              : H(habit.filter((k) => k !== x)),
+                          "tag",
+                        ),
+                      )}
+                      {i === 2 && (
+                        <>
+                          <hr />
+                          <h4>AI 发现的新习惯</h4>
+                          {["高蛋白质", "外国菜系优先"]
+                            .filter(
+                              (x) => !used.includes(x) && !habit.includes(x),
+                            )
+                            .map((x) => (
+                              <p key={x}>
+                                {x}
+                                {btn(
+                                  "＋ 添加",
+                                  () => {
+                                    H([...habit, x]);
+                                    Y([...used, x]);
+                                  },
+                                  "right",
+                                )}
+                              </p>
+                            ))}
+                        </>
+                      )}
                     </>
                   )}
-                </>
-              )}
-            </section>
-          ))}
-        </>
-      )}
+                </section>
+              ),
+            )}
+          </>
+        )}
+      </div>
       {page !== 1 && (
         <nav>
           {[0, 2, 3].map((n, i) => (
@@ -840,4 +849,8 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  <IPhone17Frame>
+    <App />
+  </IPhone17Frame>,
+);

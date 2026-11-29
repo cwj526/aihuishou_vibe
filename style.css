@@ -27,14 +27,28 @@ body {
   background: #eaeaea;
 }
 main {
-  max-width: 430px;
-  margin: auto;
-  min-height: 100dvh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
   background: var(--bg);
-  padding-bottom: calc(76px + var(--safe));
 }
-main[data-page="1"] {
-  padding-bottom: 16px;
+.app-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-bottom: 8px;
+}
+.app-content[inert] {
+  overflow: hidden;
+}
+main > header,
+main > nav {
+  flex: none;
 }
 header,
 nav,
@@ -290,14 +304,11 @@ label svg,
   color: var(--muted);
 }
 nav {
-  position: fixed;
-  z-index: 3;
-  bottom: 0;
-  width: min(430px, 100%);
+  width: 100%;
   display: flex;
   justify-content: space-around;
   border-top: 1px solid var(--line);
-  padding: 4px 0 calc(4px + var(--safe));
+  padding: 4px 0;
 }
 nav button {
   min-width: 64px;
@@ -564,10 +575,10 @@ input[type="range"] {
   color: #82703d;
 }
 .shade {
-  position: fixed;
+  position: absolute;
   inset: 0;
   margin: auto;
-  width: min(430px, 100%);
+  width: 100%;
   background: #15140e66;
   display: flex;
   align-items: flex-end;
@@ -575,11 +586,11 @@ input[type="range"] {
 }
 .sheet {
   width: 100%;
-  max-height: 90dvh;
+  max-height: 90%;
   overflow: auto;
   overscroll-behavior: contain;
   border-radius: 16px 16px 0 0;
-  padding: 16px 16px calc(16px + var(--safe));
+  padding: 16px;
 }
 .sheet h2 {
   display: flex;
@@ -597,7 +608,7 @@ input[type="range"] {
 }
 .top .sheet {
   border-radius: 0 0 14px 14px;
-  max-height: calc(100dvh - 68px);
+  max-height: 100%;
 }
 .choices {
   display: grid;
