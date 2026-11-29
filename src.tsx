@@ -675,9 +675,9 @@ function AppShell() {
                 {img(m.i)}
                 <div>
                   <h3>{m.name}</h3>
-                  <p className="contents">
+                  {m.contents !== m.name && <p className="contents">
                     {m.contents.replaceAll("·", " ＋ ")}
-                  </p>
+                  </p>}
                   <small>
                     {m.shop} · 预计{m.t}分钟
                   </small>

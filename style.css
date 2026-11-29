@@ -1,6 +1,6 @@
 :root {
   --brand: #ffd500;
-  --bg: #f5f5f5;
+  --bg: #f5f5f7;
   --card: #fff;
   --ink: #222;
   --secondary: #666;
@@ -8,8 +8,8 @@
   --price: #ff4433;
   --line: #efefed;
   --tint: #fff7cf;
-  --radius: 14px;
-  --gutter: 12px;
+  --radius: 12px;
+  --gutter: 8px;
   --safe: env(safe-area-inset-bottom, 0px);
   font:
     14px/1.5 -apple-system,
@@ -112,7 +112,7 @@ svg {
 section,
 article {
   margin: 8px var(--gutter);
-  padding: 16px;
+  padding: 12px;
   border-radius: var(--radius);
 }
 h1,
@@ -396,8 +396,8 @@ aside {
 .order {
   display: grid;
   grid-template-columns: clamp(90px, 26vw, 110px) minmax(0, 1fr);
-  gap: 8px 12px;
-  padding: 12px;
+  gap: 6px 9px;
+  padding: 10px;
 }
 .meal > img,
 .order > img,
@@ -430,7 +430,7 @@ footer {
 }
 footer strong,
 .money {
-  font-size: 23px;
+  font-size: 20px;
   line-height: 1.2;
 }
 footer strong {
@@ -520,11 +520,15 @@ footer strong {
   background: var(--tint);
 }
 .rank {
-  gap: 10px;
+  display: grid;
+  grid-template-columns: 22px 40px minmax(0, 1fr) 48px;
+  gap: 8px;
   padding: 6px 0;
 }
+.rank > div {min-width: 0}
+.rank > div :is(b,p) {display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .rank img {
-  width: 44px;
+  width: 40px;
 }
 .rank em {
   width: 24px;
@@ -549,6 +553,9 @@ footer strong {
   color: #926747;
 }
 .rank small {
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
   font-weight: 650;
   font-size: 16px;
   color: var(--ink);
@@ -699,9 +706,10 @@ input[type="range"] {
 
 .device-screen:has(.delivery-header) .device-status,
 .delivery-header {
-  background: #ffe451;
+  background: #ffe334;
 }
 .delivery-header {
+  height: 44px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -711,8 +719,8 @@ input[type="range"] {
 .delivery-header strong {
   line-height: 26px;
   white-space: nowrap;
-  font-size: 21px;
-  font-weight: 750;
+  font-size: 18px;
+  font-weight: 700;
 }
 .delivery-header svg {
   width: 23px;
@@ -723,10 +731,10 @@ input[type="range"] {
   justify-self: end;
 }
 main[data-page="0"] {
-  background: #ffe451 linear-gradient(to top, #fffaf2 50%, transparent 50%);
+  background: #ffe334 linear-gradient(to top, #fffaf2 50%, transparent 50%);
 }
 main[data-page="0"] .app-content {
-  background: #fffaf2;
+  background: var(--bg);
   border-radius: 22px 22px 0 0;
 }
 .opening,
@@ -737,11 +745,11 @@ main[data-page="0"] .app-content {
 }
 .opening {
   justify-content: center;
-  padding: 17px 8px 16px;
+  padding: 12px 8px;
 }
 .opening img {
-  width: 82px;
-  height: 75px;
+  width: 58px;
+  height: 54px;
   object-fit: contain;
 }
 .opening h1 {
@@ -750,7 +758,7 @@ main[data-page="0"] .app-content {
   color: #33200c;
   border-radius: 28px;
   padding: 9px 12px;
-  font-size: clamp(17px, 5vw, 21px);
+  font-size: 17px;
   letter-spacing: -0.6px;
   box-shadow: 0 2px #ffdf86;
 }
@@ -801,11 +809,11 @@ main[data-page="0"] .app-content {
 }
 .greeting {
   align-items: flex-start;
-  margin: 0 15px 22px;
+  margin: 0 12px 12px;
 }
 .greeting img {
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   padding: 6px;
   background: #fff1cd;
   border-radius: 50%;
@@ -816,19 +824,17 @@ main[data-page="0"] .app-content {
   padding: 10px 13px;
   border-radius: 17px;
   color: #27231f;
-  font-size: 16px;
-  line-height: 1.5;
-  box-shadow: 0 3px 10px #6b502009;
+  font-size: 14px;
+  line-height: 1.45;
 }
 .scenarios {
-  margin: 0 14px 10px;
-  padding: 15px 12px 16px;
-  border-radius: 20px;
-  box-shadow: 0 4px 12px #62462309;
+  margin: 0 var(--gutter) 8px;
+  padding: 12px;
+  border-radius: var(--radius);
 }
 .scenarios h2 {
-  font-size: 21px;
-  margin: 0 0 12px 9px;
+  font-size: 17px;
+  margin: 0 0 10px;
 }
 .scenarios .rays {
   margin-left: 8px;
@@ -839,14 +845,14 @@ main[data-page="0"] .app-content {
   gap: 7px 8px;
 }
 .quick button {
-  min-height: 57px;
-  border-radius: 14px;
+  min-height: 50px;
+  border-radius: 8px;
   background: #faf8f5;
   gap: 10px;
   padding: 7px 8px;
 }
 .quick b {
-  font-size: 16px;
+  font-size: 14px;
 }
 .quick small {
   font-size: 12px;
@@ -856,14 +862,14 @@ main[data-page="0"] .app-content {
 }
 .tile {
   border-radius: 50%;
-  width: 42px;
-  height: 42px;
+  width: 34px;
+  height: 34px;
   background: #fff0c5;
   color: #f5a000;
 }
 .tile svg {
-  width: 26px;
-  height: 26px;
+  width: 21px;
+  height: 21px;
   stroke-width: 2;
 }
 .tone1,
@@ -890,12 +896,12 @@ main[data-page="0"] .app-content {
   justify-content: center;
   gap: 9px;
   position: relative;
-  margin-top: 20px;
-  border-radius: 30px;
+  margin-top: 12px;
+  border-radius: 24px;
   background: var(--brand);
-  height: 54px;
-  font-weight: 750;
-  font-size: 19px;
+  height: 42px;
+  font-weight: 700;
+  font-size: 15px;
 }
 .arrange svg {
   width: 23px;
@@ -984,8 +990,7 @@ main[data-page="0"] .app-content {
   padding: 14px;
   text-align: left;
   background: white;
-  border-radius: 15px;
-  box-shadow: 0 2px 7px #674b1410;
+  border-radius: var(--radius);
 }
 .proposal-card b {
   font-size: 16px;
@@ -1085,6 +1090,9 @@ main[data-page="0"] .app-content {
   margin: 0;
 }
 
+.meal > div:not(.reason) {display:flex;flex-direction:column;align-items:stretch}
+.meal h3 {font-size:15px;line-height:1.4;margin-bottom:3px}
+.meal > div > footer {margin-top:auto;padding-top:4px}
 .meal .contents {
   font-size: 13px;
   color: var(--ink);

@@ -164,11 +164,7 @@ export function Diary({
       {[...(index === 0 ? selections : []), ...orders].map((o) => (
         <article key={o.id} id={o.id} className="record">
           <div className="record-heading">
-            <img
-              className="shop-logo"
-              src={o.meal.image}
-              alt=""
-            />
+            <span className="shop-monogram" aria-hidden="true">{o.meal.shop.slice(0, 2)}</span>
             <div>
               <b>
                 {o.meal.shop}
@@ -184,11 +180,13 @@ export function Diary({
             <small>{o.selected ? "模拟选定" : "已完成"}</small>
           </div>
           <div className="record-main">
-            <div className="record-items">
+            <div className={o.items.length === 1 ? "record-items single-item" : "record-items"}>
               {o.items.map((i) => (
                 <figure key={i.name}>
                   <img src={i.image} alt={i.name} />
-                  <figcaption>{i.name}</figcaption>
+                  <figcaption>{i.name}{o.items.length === 1 && (
+                    <small>{o.meal.contents !== i.name ? o.meal.contents : o.meal.c + " · ×" + i.quantity}</small>
+                  )}</figcaption>
                 </figure>
               ))}
             </div>

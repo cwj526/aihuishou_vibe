@@ -1,12 +1,12 @@
 .diary,
 .order-detail {
   padding: 1px 0 12px;
-  background: #faf8f5;
+  background: var(--bg);
   min-height: 100%;
 }
 .diary section,
 .order-detail section {
-  box-shadow: 0 2px 8px #30241409;
+  border-radius: var(--radius);
 }
 .week-report {
   padding: 14px;
@@ -27,7 +27,7 @@
 }
 .week-intro h2,
 .done h2 {
-  font-size: 21px;
+  font-size: 18px;
   margin: 0 0 2px;
 }
 .week-intro p,
@@ -35,8 +35,8 @@
   font-size: 13px;
 }
 .week-intro img {
-  width: 76px;
-  height: 60px;
+  width: 56px;
+  height: 44px;
   object-fit: contain;
 }
 .week-picker {
@@ -70,7 +70,7 @@
   line-height: 1.22;
 }
 .week-numbers strong {
-  font-size: 35px;
+  font-size: 28px;
   margin: 4px 0 8px;
 }
 .week-numbers > div {
@@ -86,7 +86,7 @@
   padding-left: 22px;
 }
 .week-numbers b {
-  font-size: 25px;
+  font-size: 20px;
 }
 .week-numbers small {
   color: inherit;
@@ -101,7 +101,7 @@
   color: #e39a00;
 }
 .week-review h3 {
-  font-size: 20px;
+  font-size: 16px;
   margin: 4px 0;
 }
 .week-review p {
@@ -115,7 +115,7 @@
   margin: 0;
 }
 .record {
-  margin: 8px 12px;
+  margin: 8px var(--gutter);
   padding: 10px 12px;
   border-radius: 12px;
 }
@@ -133,13 +133,17 @@
   margin-left: auto;
   align-self: flex-start;
 }
-.shop-logo {
+.shop-monogram {
+  display:grid; place-items:center; background:#fff3d1; color:#725225; font-weight:700; font-size:12px;
   width: 36px;
   height: 36px;
   border-radius: 7px;
   flex: none;
 }
+.record-heading > div {min-width:0}
+.record-heading > small {white-space:nowrap}
 .record-heading b {
+  display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
   font-size: 15px;
 }
 .record-heading svg,
@@ -283,3 +287,9 @@
   margin-top: 6px;
   padding-top: 12px;
 }
+
+.single-item figure {flex:1;display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:9px}
+.single-item figcaption {margin:0;color:var(--ink);font-weight:600;font-size:13px;white-space:normal;line-height:1.4}
+.single-item small {display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:3px}
+.bill-item > div {min-width:0}
+.bill-item > b {white-space:nowrap}
