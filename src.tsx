@@ -483,7 +483,7 @@ function AppShell() {
   const suggestions = ["高蛋白质", "外国菜系优先"].filter(
     (x) => !used.includes(x) && !habit.includes(x),
   );
-  if (page === 4) return <MeituanHome offset={storeScroll} onEnter={() => { enteredAssistant.current = true; let seen=seenTour.current; try {seen ||= localStorage.getItem("lunch-tour-done")==="1"} catch {} setTour(!seen); go(0); }} />;
+  if (page === 4) return <MeituanHome offset={storeScroll} onEnter={() => { enteredAssistant.current = true; setTour(!seenTour.current); go(0); }} />;
   return (<>
     {checkoutId !== null && <Checkout meal={meals[checkoutId]} photo={img(checkoutId)}
       close={() => history.back()} showDiary={() => {
@@ -1022,7 +1022,7 @@ function AppShell() {
         </div>
       )}
     </main>
-    {tour && page===0 && <OnboardingTour finish={()=>{seenTour.current=true;try{localStorage.setItem("lunch-tour-done","1")}catch{}setTour(false)}}/>}
+    {tour && page===0 && <OnboardingTour finish={()=>{seenTour.current=true;setTour(false)}}/>}
   </>);
 }
 // Each fresh document starts at the storefront, including reopened assistant URLs.
