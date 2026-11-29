@@ -257,8 +257,14 @@ function AppShell() {
       <header className={page < 2 ? "delivery-header" : ""}>
         {page < 2 ? (
           <>
-            <ChevronLeft aria-hidden="true" />
-            <strong>今天午饭吃什么</strong>
+            {page === 1 ? (
+              <button className="delivery-back" aria-label="返回对话" onClick={() => go(0)}>
+                <ChevronLeft aria-hidden="true" />
+              </button>
+            ) : (
+              <ChevronLeft aria-hidden="true" />
+            )}
+            <strong>{pages[page]}</strong>
             <Ellipsis aria-hidden="true" />
           </>
         ) : (
@@ -358,12 +364,6 @@ function AppShell() {
           </>
         ) : page === 1 ? (
           <>
-            <div className="results-title">
-              <button aria-label="返回对话" onClick={() => go(0)}>
-                <ChevronLeft />
-              </button>
-              <h2>今日午餐提案</h2>
-            </div>
             <div className="filters">
               <div>
                 {[f.sort, f.c === "全部" ? "菜品分类" : f.c, "全部筛选"].map(

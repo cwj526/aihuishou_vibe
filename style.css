@@ -730,7 +730,7 @@ input[type="range"] {
   height: 23px;
   stroke-width: 2.5;
 }
-.delivery-header svg:last-child {
+.delivery-header > svg:last-child {
   justify-self: end;
 }
 main[data-page="0"] {
@@ -962,18 +962,12 @@ main[data-page="0"] .app-content {
     font-size: 11px;
   }
 }
-.results-title {
+.delivery-back {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 12px 0;
-  background: white;
-}
-.results-title h2 {
-  margin: 0;
-  font-size: 16px;
-}
-.results-title button {
-  background: none;
-  padding: 5px;
+  justify-self: start;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
 }
