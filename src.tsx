@@ -1,3 +1,4 @@
+import {OnboardingTour} from "./OnboardingTour";
 import {
   Utensils, Trophy,
   Zap,
@@ -101,6 +102,8 @@ function Ranking({ limit }: { limit: number }) {
   );
 }
 function AppShell() {
+  const [tour,setTour]=React.useState(false);
+  const seenTour=React.useRef(false);
   const storeScroll = React.useRef(0);
   const enteredAssistant = React.useRef(false);
   const read = () => {
@@ -480,7 +483,7 @@ function AppShell() {
   const suggestions = ["高蛋白质", "外国菜系优先"].filter(
     (x) => !used.includes(x) && !habit.includes(x),
   );
-  if (page === 4) return <MeituanHome offset={storeScroll} onEnter={() => { enteredAssistant.current = true; go(0); }} />;
+  if (page === 4) return <MeituanHome offset={storeScroll} onEnter={() => { enteredAssistant.current = true; let seen=seenTour.current; try {seen ||= localStorage.getItem("lunch-tour-done")==="1"} catch {} setTour(!seen); go(0); }} />;
   return (<>
     {checkoutId !== null && <Checkout meal={meals[checkoutId]} photo={img(checkoutId)}
       close={() => history.back()} showDiary={() => {
@@ -488,14 +491,14 @@ function AppShell() {
         history.replaceState(null, "", "#diary");
         go(2);
       }} />}
-    <main data-page={page} style={checkoutId !== null ? {display:"none"} : undefined}>
+    <main inert={tour && page===0} data-page={page} style={checkoutId !== null ? {display:"none"} : undefined}>
       <AssistantHeader
         title={page === 2 && order ? "订单详情" : page === 3 && ranking ? "我的用餐排行" : pages[page]}
         back={page === 0 ? {label:"返回美团外卖首页", action:()=>go(4)} :
           page === 1 ? {label:"返回对话", action:()=>go(0)} :
           page === 2 && order ? {label:"返回午餐日记", action:()=>go(2)} :
           page === 3 && ranking ? {label:"返回我的", action:()=>history.state?.fromProfile ? history.back() : go(3)} : undefined}
-        trailing={page < 2 ? <Ellipsis aria-hidden="true"/> : page === 2 && order ? <Headphones aria-hidden="true"/> : undefined}
+        trailing={page === 0 ? <button aria-label="更多" onClick={()=>M("更多")}><Ellipsis/></button> : page < 2 ? <Ellipsis aria-hidden="true"/> : page === 2 && order ? <Headphones aria-hidden="true"/> : undefined}
       />
       <div className="app-content" ref={content} inert={!!modal}>
         {page === 0 ? (
@@ -514,7 +517,7 @@ function AppShell() {
                 ，今天想怎么吃？
               </p>
             </div>
-            <section className="scenarios">
+            <section data-tour="scenes" className="scenarios">
               <h2>
                 今天想怎么吃？
                 <i className="rays" aria-hidden="true" />
@@ -725,7 +728,7 @@ function AppShell() {
         )}
       </div>
       {page === 0 && (
-        <div className="composer">
+        <div data-tour="request" className="composer">
           <button
             className="prompt"
             disabled={busy}
@@ -753,6 +756,7 @@ function AppShell() {
         <nav>
           {[0, 2, 3].map((n, i) => (
             <button
+              data-tour={["delivery","diary","profile"][i]}
               aria-current={(page < 2 ? 0 : page) === n ? "page" : undefined}
               className={(page < 2 ? 0 : page) === n ? "active" : ""}
               key={n}
@@ -814,7 +818,7 @@ function AppShell() {
                 </button>
               }
             </h2>
-            {modal === "选择预设需求" ? (
+            {modal === "更多" ? <button className="sentence" onClick={()=>{M("");setTour(true)}}>使用指引</button> : modal === "选择预设需求" ? (
               labels.slice(8, turns.length ? 14 : 12).map((x, i) => (
                 <button
                   key={x}
@@ -1018,6 +1022,7 @@ function AppShell() {
         </div>
       )}
     </main>
+    {tour && page===0 && <OnboardingTour finish={()=>{seenTour.current=true;try{localStorage.setItem("lunch-tour-done","1")}catch{}setTour(false)}}/>}
   </>);
 }
 // Each fresh document starts at the storefront, including reopened assistant URLs.
