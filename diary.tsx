@@ -8,7 +8,6 @@ import {
 import { meals } from "./data";
 import "./diary.css";
 
-const orderTime = "11:42";
 function item(name: string, image: string, unitPrice: number, quantity = 1) {
   return { name, image, unitPrice, quantity };
 }
@@ -23,6 +22,7 @@ const greens = dish("清炒时蔬", "greens", 3);
 const chicken = dish("香菇滑鸡", "chicken", 17);
 function order(
   day: number,
+  orderTime: string,
   mealId: number,
   ...items: ReturnType<typeof item>[]
 ) {
@@ -32,6 +32,7 @@ function order(
     discount = packing + delivery;
   return {
     day,
+    orderTime,
     meal,
     items,
     quantity: items.reduce((sum, i) => sum + i.quantity, 0),
@@ -55,27 +56,30 @@ export const weeks = [
     orders: [
       order(
         27,
+        "12:06",
         3,
         dish("照烧三文鱼", "salmon", 23),
         rice("日式米饭"),
         dish("盐水毛豆", "edamame", 4),
       ),
-      order(26, 6, dish("番茄炖牛腩", "brisket", 19), rice("香软米饭"), greens),
       order(
-        25,
-        1,
-        dish("清蒸鲈鱼", "bass", 22),
-        rice("白米饭"),
-        dish("蒜蓉菜心", "choy-sum", 4),
+        26,
+        "11:48",
+        6,
+        dish("番茄炖牛腩", "brisket", 19),
+        rice("香软米饭"),
+        greens,
       ),
+      order(25, "12:18", 9, whole(9, 29)),
       order(
         24,
+        "11:39",
         12,
         dish("牛肉面", "beef-noodles", 16),
         dish("卤蛋", "egg", 2),
         dish("凉拌黄瓜", "cucumber", 3),
       ),
-      order(23, 4, chicken, rice("香软米饭"), greens),
+      order(23, "11:56", 8, whole(8, 20), dish("凉拌黄瓜", "cucumber", 3)),
     ],
   },
   {
@@ -84,10 +88,10 @@ export const weeks = [
     review:
       "四顿午餐，每顿都在20元以内。蒸蛋豆腐饭和热汤面轮着吃，省下预算也吃得满足。",
     orders: [
-      order(20, 11, dish("蒸蛋豆腐", "tofu", 15), rice("白米饭")),
-      order(19, 5, whole(5, 17), dish("卤蛋", "egg", 2)),
-      order(17, 15, whole(15, 16)),
-      order(16, 13, whole(13, 20)),
+      order(20, "12:09", 11, dish("蒸蛋豆腐", "tofu", 15), rice("白米饭")),
+      order(19, "11:47", 5, whole(5, 17), dish("卤蛋", "egg", 2)),
+      order(17, "12:21", 15, whole(15, 16)),
+      order(16, "11:53", 13, whole(13, 20)),
     ],
   },
   {
@@ -96,9 +100,9 @@ export const weeks = [
     review:
       "清蒸鲈鱼、鸡胸肉谷物碗和香菇滑鸡，这周的三顿午餐都选了少油的搭配。",
     orders: [
-      order(13, 1, dish("清蒸鲈鱼", "bass", 22), rice("白米饭")),
-      order(11, 8, whole(8, 28)),
-      order(9, 4, chicken, rice("香软米饭"), greens),
+      order(13, "11:45", 1, dish("清蒸鲈鱼", "bass", 22), rice("白米饭")),
+      order(11, "12:14", 8, whole(8, 28)),
+      order(9, "11:58", 4, chicken, rice("香软米饭"), greens),
     ],
   },
 ];
@@ -194,7 +198,7 @@ export function Diary({
                     new Date(Date.UTC(2026, 10, o.day)).getUTCDay()
                   ]
                 }{" "}
-                {orderTime}
+                {o.orderTime}
               </small>
             </div>
             <small>已完成</small>
@@ -248,7 +252,10 @@ export function OrderDetail({
     ["配送服务", "美团快送"],
     ["配送骑手", "小栗（模拟）"],
     ["订单号码", o.id],
-    ["下单时间", "2026-11-" + String(o.day).padStart(2, "0") + " " + orderTime],
+    [
+      "下单时间",
+      "2026-11-" + String(o.day).padStart(2, "0") + " " + o.orderTime,
+    ],
     ["支付方式", "模拟支付（实付 " + money(o.paid) + "）"],
   ];
   return (
