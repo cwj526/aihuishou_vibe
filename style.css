@@ -1124,14 +1124,32 @@ main[data-page="0"] .app-content {
 .cuisine-options {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 .cuisine-options button {padding:8px 0;white-space:nowrap;font-size:13px}
 
-main[data-page="0"] {--avatar-column:32px;--message-gap:8px;--message-start:calc(var(--chat-inset) + var(--avatar-column) + var(--message-gap))}
-.opening,.greeting,.chat-turn .greeting {display:grid;grid-template-columns:var(--avatar-column) minmax(0,1fr);gap:var(--message-gap);margin-inline:var(--chat-inset);padding-inline:0}
-.opening img,.greeting img {width:var(--avatar-column);height:auto;aspect-ratio:1;object-fit:contain}
-.opening h1,.greeting p {margin:0;max-width:none;width:100%}
-.opening h1 {text-align:center}
-.scenarios {margin-inline:var(--message-start) var(--chat-inset)}
-.chat-turn .greeting {margin-inline:0}
-.proposal-card {margin-left:calc(var(--avatar-column) + var(--message-gap));width:calc(100% - var(--avatar-column) - var(--message-gap))}
+main[data-page="0"] {
+  --avatar-column: 32px;
+  --message-gap: 8px;
+  --card-inset: 6%;
+}
+.opening {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 94px;
+  margin-inline: auto;
+  gap: 12px;
+  align-items: center;
+}
+.opening h1 { margin: 0; }
+.greeting, .chat-turn .greeting {
+  display: grid;
+  grid-template-columns: var(--avatar-column) minmax(0,1fr) var(--avatar-column);
+  gap: var(--message-gap);
+  margin-inline: var(--chat-inset);
+}
+.greeting img { width: var(--avatar-column); height: var(--avatar-column); object-fit: contain; }
+.greeting p { margin: 0; max-width: none; width: 100%; }
+.scenarios { margin-inline: var(--card-inset); }
+.chat-turn { margin-inline: 0; }
+.chat-turn .bubble { margin-right: var(--chat-inset); }
+.proposal-card { width: calc(100% - 2 * var(--card-inset)); margin-inline: auto; }
 .proposal-images {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .preview-dish {display:grid;align-content:start;gap:3px;min-width:0}
 .preview-dish img {width:100%;display:block}
