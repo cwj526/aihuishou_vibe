@@ -99,14 +99,11 @@ function Ranking({ limit }: { limit: number }) {
 }
 function AppShell() {
   const storeScroll = React.useRef(0);
-  const read = () =>
-    !location.hash.slice(1) ? 4 :
-    Math.max(
-      0,
-      ["agent", "proposal", "diary", "me", ""].indexOf(
-        location.hash.slice(1).split("/")[0],
-      ),
-    );
+  const enteredAssistant = React.useRef(false);
+  const read = () => {
+    const route = ["agent", "proposal", "diary", "me"].indexOf(location.hash.slice(1).split("/")[0]);
+    return enteredAssistant.current && route >= 0 ? route : 4;
+  };
   const readOrder = () =>
     weeks
       .flatMap((w) => w.orders)
@@ -477,7 +474,7 @@ function AppShell() {
   const suggestions = ["高蛋白质", "外国菜系优先"].filter(
     (x) => !used.includes(x) && !habit.includes(x),
   );
-  if (page === 4) return <MeituanHome offset={storeScroll} onEnter={() => go(0)} />;
+  if (page === 4) return <MeituanHome offset={storeScroll} onEnter={() => { enteredAssistant.current = true; go(0); }} />;
   return (<>
     {checkoutId !== null && <Checkout meal={meals[checkoutId]} photo={img(checkoutId)}
       close={() => history.back()} showDiary={() => {
@@ -1186,6 +1183,8 @@ function AppShell() {
     </main>
   </>);
 }
+// Each fresh document starts at the storefront, including reopened assistant URLs.
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);
 createRoot(document.getElementById("root")!).render(
   <IPhone17Frame>
     <AppShell />
