@@ -1,40 +1,18 @@
-export const meals =
-  "番茄鱼片饭 清蒸鲈鱼饭 盐烤青花鱼定食 照烧三文鱼定食 香菇滑鸡套餐 清爽鸡丝面 番茄牛腩饭 日式鸡肉定食 鸡胸肉谷物碗 黑椒牛肉意面 韩式拌饭 蒸蛋豆腐饭 牛肉面 炸鸡便当 香菜牛肉饭 葱油拌面"
-    .split(" ")
-    .map((name, i) => {
-      const tags =
-        "鱼肉,番茄,少油,米饭 鱼肉,姜,少油,清淡,米饭 鱼肉,非油炸,米饭 鱼肉,米饭 鸡肉,香菇,清淡,少油,米饭 鸡肉,清淡,面条 牛肉,番茄,米饭 鸡肉,方便食用,米饭 鸡肉,蔬菜,少油,杂粮 牛肉,黑椒,面条 鸡蛋,蔬菜,米饭 鸡蛋,豆腐,清淡,米饭 牛肉,面条 鸡肉,油炸,米饭 牛肉,香菜,米饭 葱,面条"
-          .split(" ")
-          [i].split(",");
-      return {
-        i,
-        name,
-        tags,
-        mainDishId:
-          "tomato_fish steamed_bass grilled_mackerel teriyaki_salmon mushroom_chicken chicken_noodle tomato_beef japanese_chicken chicken_grain beef_pasta bibimbap tofu_egg beef_noodle fried_chicken cilantro_beef scallion_noodle".split(
-            " ",
-          )[i],
-        contents:
-          "番茄鱼片·米饭·时蔬 清蒸鲈鱼·米饭·时蔬 盐烤青花鱼·米饭·时蔬 照烧三文鱼·米饭·时蔬 香菇滑鸡·米饭·时蔬 鸡丝汤面·时蔬 番茄牛腩·米饭·时蔬 日式照烧鸡·米饭·时蔬 鸡胸肉·杂粮·蔬菜 黑椒牛肉·意面·时蔬 煎蛋·拌饭·蔬菜 蒸蛋豆腐·米饭·时蔬 牛肉汤面·青菜 炸鸡·米饭·时蔬 香菜牛肉·米饭·时蔬 葱油拌面·青菜".split(
-            " ",
-          )[i],
-        shop: "小满鱼饭 江南蒸坊 一木食堂 一木食堂 巷里小灶 青禾面馆 巷里小灶 春日食堂 青禾厨房 西街厨房 首尔小馆 蒸有味 兰州面坊 金禾便当 巷里小灶 青禾面馆".split(
-          " ",
-        )[i],
-        c: "中餐 中餐 日料 日料 中餐 粉面 中餐 日料 轻食 西餐 韩餐 中餐 粉面 中餐 中餐 粉面".split(
-          " ",
-        )[i],
-        p: [21, 23, 26, 32, 21, 17, 23, 25, 26, 29, 22, 16, 19, 18, 19, 15][i],
-        fee: i === 3 ? 3 : i === 15 ? 1 : 2,
-        t: [22, 25, 28, 35, 25, 20, 26, 25, 18, 32, 29, 20, 24, 22, 21, 19][i],
-        r: [
-          4.8, 4.9, 4.8, 4.9, 4.8, 4.7, 4.8, 4.6, 4.8, 4.7, 4.6, 4.7, 4.8, 4.6,
-          4.7, 4.6,
-        ][i],
-        count: [0, 2, 0, 3, 5, 1, 3][i] || 0,
-        ingredients: [...tags, "青菜", "盐", "食用油"],
-      };
-    });
+import tigerBites from "./catalog/tiger-bites.json";
+
+export const meals = tigerBites.meals.map((dish, i) => {
+  const tags = ["米饭"];
+  if (dish.name.includes("鸡")) tags.push("鸡肉");
+  if (dish.name.includes("牛")) tags.push("牛肉");
+  if (/卤肉|扣肉|大排/.test(dish.name)) tags.push("猪肉");
+  const ingredients = [...tags, ...["葱","姜","蒜","辣椒"].filter(x => dish.description.includes(x))];
+  return {
+    i, name: dish.name, image: dish.image, mainDishId: String(dish.id),
+    contents: dish.description.includes("配菜") ? dish.name + " · 每日配菜" : dish.name,
+    shop: tigerBites.shop, c: "中餐", p: dish.min_price, fee: tigerBites.deliveryFeeEstimate,
+    t: tigerBites.deliveryMinutes, r: tigerBites.rating, tags, ingredients,
+  };
+});
 export const labels = [
   "不想动脑，帮我安排",
   "忙到飞起",

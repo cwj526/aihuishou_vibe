@@ -1,0 +1,100 @@
+{
+  "source": "美团外卖 H5 午餐优选 / menuproducts",
+  "shop": "虎刈·台式精品便当小吃Tiger Bites（江湾里店）",
+  "rating": 4.6,
+  "monthlySales": "1000+",
+  "deliveryMinutes": 30,
+  "deliveryFeeEstimate": 0,
+  "minimumOrder": 15,
+  "distanceKm": 1.7,
+  "meals": [
+    {
+      "id": 26216945422,
+      "name": "古法茄汁和牛肋条饭",
+      "description": "",
+      "min_price": 58.0,
+      "picture": "https://p0.meituan.net/wmproduct/a185f997243c75d53e47418f6145c724668905.png",
+      "image": "/img/catalog/26216945422.jpg"
+    },
+    {
+      "id": 13035324281,
+      "name": "左宗棠鸡饭（微辣）",
+      "description": "General Tso‘s Chicken 经典招牌美式中餐，虎咬特制p.s配菜会每日更换，配菜里的葱姜蒜辣椒无法去除，介意慎点",
+      "min_price": 46.0,
+      "picture": "https://p0.meituan.net/wmproduct/f289d1251a4609fdb76431d5d6bfd8d2521240.png",
+      "image": "/img/catalog/13035324281.jpg"
+    },
+    {
+      "id": 13034617966,
+      "name": "卤肉饭",
+      "description": "秘制卤肉搭配香糯米饭与精选配菜\n配菜会每日更换，配菜里的葱姜蒜辣椒无法去除，介意慎点",
+      "min_price": 46.0,
+      "picture": "https://p0.meituan.net/wmproduct/dcad474c8b4bc521aeba243677ab05651896537.png",
+      "image": "/img/catalog/13034617966.jpg"
+    },
+    {
+      "id": 13034855620,
+      "name": "鸡腿饭",
+      "description": "秘制鸡腿搭配米饭与精选配菜，\np.s配菜会每日更换，配菜里的葱姜蒜辣椒无法去除，介意慎点",
+      "min_price": 46.0,
+      "picture": "https://p0.meituan.net/wmproduct/4839aa1ff6bbf242d0551b37ebacc4bc535999.png",
+      "image": "/img/catalog/13034855620.jpg"
+    },
+    {
+      "id": 15803028488,
+      "name": "香酥鸡排饭",
+      "description": "配菜会每日更换，配菜里的葱姜蒜辣椒无法去除，介意慎点",
+      "min_price": 46.0,
+      "picture": "https://p1.meituan.net/wmproduct/63519acc4d17999d36a8324d91122c8d252850.jpg",
+      "image": "/img/catalog/15803028488.jpg"
+    },
+    {
+      "id": 13034855619,
+      "name": "盐酥鸡饭",
+      "description": "虎咬盐酥鸡搭配香糯米饭与精选配菜",
+      "min_price": 46.0,
+      "picture": "https://p0.meituan.net/wmproduct/b6c6950e8d52c398876f71a3e5f4785e86430.jpg",
+      "image": "/img/catalog/13034855619.jpg"
+    },
+    {
+      "id": 13034738550,
+      "name": "沙茶牛肉饭",
+      "description": "配菜会每日更换，配菜里的葱姜蒜辣椒无法去除，介意慎点\n套餐内容:沙茶牛肉",
+      "min_price": 48.0,
+      "picture": "https://p0.meituan.net/wmproduct/5ff160c53dafac97e627ed0ac574b153533471.png",
+      "image": "/img/catalog/13034738550.jpg"
+    },
+    {
+      "id": 16779361892,
+      "name": "虎咬扣肉饭",
+      "description": "配菜会每日更换，配菜里的葱姜蒜辣椒无法去除，介意慎点",
+      "min_price": 45.0,
+      "picture": "https://p1.meituan.net/wmproduct/5e3091c3e39b5fcc10c219eb91a8d53c591889.jpg",
+      "image": "/img/catalog/16779361892.jpg"
+    },
+    {
+      "id": 14252131862,
+      "name": "虎咬炸大排饭",
+      "description": "",
+      "min_price": 45.0,
+      "picture": "https://p0.meituan.net/wmproduct/6ff74e33176331fa79898d4713758ee3479398.jpg",
+      "image": "/img/catalog/14252131862.jpg"
+    },
+    {
+      "id": 23066960620,
+      "name": "定食喷水鸡肉台湾香肠双拼饭",
+      "description": "",
+      "min_price": 47.0,
+      "picture": "https://p0.meituan.net/wmproduct/344c7c46b19659c4657b25f6075dd252102033.jpg",
+      "image": "/img/catalog/23066960620.jpg"
+    },
+    {
+      "id": 16779240130,
+      "name": "虎咬鹵大排饭",
+      "description": "配菜会每日更换，配菜里的葱姜蒜辣椒无法去除，介意慎点",
+      "min_price": 45.0,
+      "picture": "https://p0.meituan.net/wmproduct/d6313311c565200cfbe34f819e0ac534518234.jpg",
+      "image": "/img/catalog/16779240130.jpg"
+    }
+  ]
+}

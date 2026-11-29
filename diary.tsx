@@ -11,15 +11,9 @@ import "./diary.css";
 function item(name: string, image: string, unitPrice: number, quantity = 1) {
   return { name, image, unitPrice, quantity };
 }
-function dish(name: string, asset: string, unitPrice: number) {
-  return item(name, "/order-items/" + asset + ".webp", unitPrice);
-}
 function whole(mealId: number, unitPrice: number) {
-  return item(meals[mealId].name, "/img/" + mealId + ".jpg", unitPrice);
+  return item(meals[mealId].name, meals[mealId].image, unitPrice);
 }
-const rice = (name: string) => dish(name, "rice", 3);
-const greens = dish("清炒时蔬", "greens", 3);
-const chicken = dish("香菇滑鸡", "chicken", 17);
 function order(
   day: number,
   orderTime: string,
@@ -49,65 +43,14 @@ function order(
     id: "DEMO-2611" + day + "-" + String(mealId + 1).padStart(3, "0"),
   };
 }
+function sample(day: number, mealId: number) {
+  return order(day, "12:15", mealId, whole(mealId, meals[mealId].p));
+}
 export const weeks = [
-  {
-    range: "11.23 — 11.29 · 本周",
-    title: "不重样的干饭达人",
-    review:
-      "这周吃了5顿不同主菜的午餐，还尝试了不同菜系。工作可以重复，午饭可不能天天重样！",
-    orders: [
-      order(
-        27,
-        "12:06",
-        3,
-        dish("照烧三文鱼", "salmon", 23),
-        rice("日式米饭"),
-        dish("盐水毛豆", "edamame", 4),
-      ),
-      order(
-        26,
-        "11:48",
-        6,
-        dish("番茄炖牛腩", "brisket", 19),
-        rice("香软米饭"),
-        greens,
-      ),
-      order(25, "12:18", 9, whole(9, 29)),
-      order(
-        24,
-        "11:39",
-        12,
-        dish("牛肉面", "beef-noodles", 16),
-        dish("卤蛋", "egg", 2),
-        dish("凉拌黄瓜", "cucumber", 3),
-      ),
-      order(23, "11:56", 8, whole(8, 20), dish("凉拌黄瓜", "cucumber", 3)),
-    ],
-  },
-  {
-    range: "11.16 — 11.22 · 上周",
-    title: "办公室省钱王",
-    review:
-      "四顿午餐，每顿都在20元以内。蒸蛋豆腐饭和热汤面轮着吃，省下预算也吃得满足。",
-    orders: [
-      order(20, "12:09", 11, dish("蒸蛋豆腐", "tofu", 15), rice("白米饭")),
-      order(19, "11:47", 5, whole(5, 17), dish("卤蛋", "egg", 2)),
-      order(17, "12:21", 15, whole(15, 16)),
-      order(16, "11:53", 13, whole(13, 20)),
-    ],
-  },
-  {
-    range: "11.09 — 11.15 · 前两周",
-    title: "清爽派干饭人",
-    review:
-      "清蒸鲈鱼、鸡胸肉谷物碗和香菇滑鸡，这周的三顿午餐都选了少油的搭配。",
-    orders: [
-      order(13, "11:45", 1, dish("清蒸鲈鱼", "bass", 22), rice("白米饭")),
-      order(11, "12:14", 8, whole(8, 28)),
-      order(9, "11:58", 4, chicken, rice("香软米饭"), greens),
-    ],
-  },
-];
+  { range: "11.23 — 11.29 · 本周", orders: [sample(27,2),sample(26,3),sample(25,4),sample(24,5),sample(23,6)] },
+  { range: "11.16 — 11.22 · 上周", orders: [sample(20,7),sample(19,8),sample(17,9),sample(16,10)] },
+  { range: "11.09 — 11.15 · 前两周", orders: [sample(13,0),sample(11,1),sample(9,2)] },
+].map(week => ({ ...week, title: "台式便当常客", review: "这周选了" + week.orders.length + "顿台式饭。最晚一笔记录是" + week.orders[0].meal.name + "。" }));
 export type LunchOrder = ReturnType<typeof order>;
 export const completedOrders = weeks
   .flatMap((w) => w.orders)
@@ -223,11 +166,7 @@ export function Diary({
           <div className="record-heading">
             <img
               className="shop-logo"
-              src={
-                o.selected
-                  ? o.items[0].image
-                  : "/shop-logos/" + o.meal.shop + ".svg"
-              }
+              src={o.meal.image}
               alt=""
             />
             <div>

@@ -37,10 +37,11 @@ import {
 const pages = ["今天午饭吃什么", "今日午餐提案", "午餐日记", "我的"],
   icons = [Zap, Wallet, Leaf, Shuffle, BriefcaseBusiness, Gift],
   week = weeks[0].orders.map((o) => o.meal.i),
-  rank = [4, 3, 6, 1, 5];
+  frequency = (id: number) => weeks.flatMap(w => w.orders).filter(o => o.meal.i === id).length,
+  rank = meals.map(m => m.i).sort((a,b) => frequency(b) - frequency(a));
 const img = (i: number) => (
   <img
-    src={"/img/" + i + ".jpg"}
+    src={meals[i].image}
     alt={meals[i].name}
     onError={(e) => {
       e.currentTarget.onerror = null;
@@ -90,7 +91,7 @@ function Ranking({ limit }: { limit: number }) {
             <b>{meals[id].name}</b>
             <p>{meals[id].shop}</p>
           </div>
-          <small>{meals[id].count}次</small>
+          <small>{frequency(id)}次</small>
         </div>
       ))}
     </>
@@ -318,7 +319,7 @@ function AppShell() {
           : scene === 6
             ? m.r * 30
             : scene === 7
-              ? m.count * 10
+              ? frequency(m.i) * 10
               : 0) +
       Number(
         habit.includes("优先有主食") &&
@@ -617,7 +618,7 @@ function AppShell() {
                       {items.slice(0, 3).map((m) => (
                         <img
                           key={m.i}
-                          src={"/img/" + m.i + ".jpg"}
+                          src={meals[m.i].image}
                           alt={m.name}
                         />
                       ))}
