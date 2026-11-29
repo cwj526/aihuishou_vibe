@@ -4,7 +4,7 @@ import {
   Wallet,
   Leaf,
   Shuffle,
-  WandSparkles,
+  Crown,
   Ellipsis,
   BriefcaseBusiness,
   Gift,
@@ -24,6 +24,7 @@ import { createRoot } from "react-dom/client";
 import { meals, labels, fresh, habits, deliveredPrice } from "./data";
 import "./style.css";
 import { Checkout } from "./Checkout";
+import { AssistantHeader } from "./AssistantHeader";
 import { MeituanHome } from "./MeituanHome";
 import {
   Diary,
@@ -35,6 +36,7 @@ import {
   selection,
   type LunchOrder,
 } from "./diary";
+import "./assistant-theme.css";
 const pages = ["今天午饭吃什么", "今日午餐提案", "午餐日记", "我的"],
   icons = [Zap, Wallet, Leaf, Shuffle, BriefcaseBusiness, Gift],
   week = weeks[0].orders.map((o) => o.meal.i),
@@ -86,7 +88,7 @@ function Ranking({ limit }: { limit: number }) {
     <>
       {rank.slice(0, limit).map((id, j) => (
         <div className="rank" key={id}>
-          <em>{j + 1}</em>
+          <em>{j < 3 && <Crown aria-hidden="true"/>}<span>{j + 1}</span></em>
           {img(id)}
           <div>
             <b>{meals[id].name}</b>
@@ -487,60 +489,14 @@ function AppShell() {
         go(2);
       }} />}
     <main data-page={page} style={checkoutId !== null ? {display:"none"} : undefined}>
-      <header className="delivery-header">
-        {page < 2 ? (
-          <>
-            {page === 1 ? (
-              <button
-                className="delivery-back"
-                aria-label="返回对话"
-                onClick={() => go(0)}
-              >
-                <ChevronLeft aria-hidden="true" />
-              </button>
-            ) : (
-              <button className="delivery-back" aria-label="返回美团外卖首页" onClick={() => go(4)}><ChevronLeft aria-hidden="true" /></button>
-            )}
-            <strong>{pages[page]}</strong>
-            <Ellipsis aria-hidden="true" />
-          </>
-        ) : page === 2 ? (
-          <>
-            {order ? (
-              <button
-                className="delivery-back"
-                aria-label="返回午餐日记"
-                onClick={() => go(2)}
-              >
-                <ChevronLeft />
-              </button>
-            ) : (
-              <span />
-            )}
-            <strong>{order ? "订单详情" : "午餐日记"}</strong>
-            {order ? <Headphones aria-hidden="true" /> : <span />}
-          </>
-        ) : (
-          <>
-            {ranking ? (
-              <button
-                className="delivery-back"
-                aria-label="返回我的"
-                onClick={() => {
-                  if (history.state?.fromProfile) history.back();
-                  else go(3);
-                }}
-              >
-                <ChevronLeft />
-              </button>
-            ) : (
-              <span />
-            )}
-            <strong>{ranking ? "我的用餐排行" : "我的"}</strong>
-            <span />
-          </>
-        )}
-      </header>
+      <AssistantHeader
+        title={page === 2 && order ? "订单详情" : page === 3 && ranking ? "我的用餐排行" : pages[page]}
+        back={page === 0 ? {label:"返回美团外卖首页", action:()=>go(4)} :
+          page === 1 ? {label:"返回对话", action:()=>go(0)} :
+          page === 2 && order ? {label:"返回午餐日记", action:()=>go(2)} :
+          page === 3 && ranking ? {label:"返回我的", action:()=>history.state?.fromProfile ? history.back() : go(3)} : undefined}
+        trailing={page < 2 ? <Ellipsis aria-hidden="true"/> : page === 2 && order ? <Headphones aria-hidden="true"/> : undefined}
+      />
       <div className="app-content" ref={content} inert={!!modal}>
         {page === 0 ? (
           <>
@@ -588,7 +544,7 @@ function AppShell() {
                 ))}
               </div>
               <button className="arrange" onClick={() => send(0)}>
-                <WandSparkles />
+                <Utensils />
                 {labels[0]}
                 <ChevronRight />
               </button>
@@ -813,16 +769,16 @@ function AppShell() {
                   strokeLinejoin="round"
                 >
                   {i === 0 ? (
-                    <path d="M4 19v-5a10 10 0 0 1 19-4l2 5H14v6H8z M18 10h2" />
+                    <path d="M4 14c0-5 4-9 10-9s10 4 10 9M3 15h22c-1 6-5 9-11 9S4 21 3 15Z M11 18h.1m5.8 0h.1" />
                   ) : i === 1 ? (
                     <>
                       <rect x="4.5" y="3" width="19" height="22" rx="4" />
-                      <path d="M10 11h8m-8 6h7" />
+                      <path d="M9 2v4m10-4v4M5 10h18m-13 6h7m-7 4h4" />
                     </>
                   ) : (
                     <>
                       <circle cx="14" cy="14" r="11" />
-                      <path d="M10 16q4 5 8 0" />
+                      <path d="M10 11h.1m7.8 0h.1M10 16q4 5 8 0" />
                     </>
                   )}
                 </svg>

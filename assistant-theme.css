@@ -1,0 +1,50 @@
+/* Paint the light once on the screen so fixed chrome and scrolling content share it. */
+.device-screen:has(main[data-page]):not(:has(.checkout)) {
+  --paper: #faf9fa;
+  --sunlight: radial-gradient(ellipse 112% 205px at 14% -20px, #ffe778 0%, #fff1ac 40%, transparent 92%),
+    linear-gradient(to bottom, #fff0a6, #fffae9 155px, var(--paper) 266px);
+  --honey: linear-gradient(170deg, #ffeb69, #ffda13 78%);
+  --cream: linear-gradient(125deg, #fff6c9, #fffaf0 65%, #fff0b6);
+  --surface: #fff;
+  --round: 16px;
+  --pad: 12px;
+  --lift: 0 3px 14px rgb(61 42 17 / 5%);
+  --heading: 700 18px/24px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  background: var(--sunlight);
+}
+.device-screen:has(main[data-page]):not(:has(.checkout)) :is(.device-status,main[data-page],.delivery-header,.app-content,.diary,.order-detail,.profile-banner) {background:transparent}
+main[data-page] .delivery-header {height:46px;grid-template-columns:44px minmax(0,1fr) 44px;padding-inline:12px}
+main[data-page] .delivery-header strong {font:var(--heading);text-align:center}
+.delivery-header .delivery-back {justify-self:start}
+main[data-page] :is(.scenarios,.proposal-card,.meal,.record,.settings-card,.ranking-card,.week-report,.order-detail section) {
+  border-radius:var(--round);background:var(--surface);box-shadow:var(--lift)
+}
+main[data-page] :is(.arrange,.send,.primary,nav .active b) {background:var(--honey)}
+main[data-page] .opening h1 {border-color:transparent;background:var(--cream);border-radius:24px}
+main[data-page] .opening h1::before {background:#fff5c9;border:0}
+main[data-page] .greeting img {background:var(--cream);padding:3px}
+main[data-page] .greeting p {box-shadow:var(--lift);border-radius:16px}
+main[data-page] .bubble {background:var(--cream)}
+main[data-page] .quick button {background:#fcfbfa;border-radius:12px;box-shadow:0 1px 5px #39271609}
+main[data-page] .tile {border-radius:13px;box-shadow:inset 0 1px 5px #ffffff88}
+main[data-page] :is(.tile,.arrange,.setting-row i,.proposal-card b,.ranking-card h2) svg {stroke-width:1.9}
+main[data-page] .arrange svg:first-child {color:#b86607}
+main[data-page] .proposal-card b svg {color:#e8a009;fill:#ffedac}
+main[data-page] .proposal-card>span {background:var(--cream);border-radius:24px;justify-content:center;position:relative}
+.proposal-card>span svg {position:absolute;right:10px}
+main[data-page] :is(.preview-dish img,.diary-purchase img,.rank img) {border-radius:9px}
+main[data-page] :is(.week-review,.week-numbers,.habit-insights) {background:var(--cream);border-radius:12px;padding:var(--pad)}
+.week-intro img {background:radial-gradient(ellipse,#ffe89580,transparent 72%);padding:3px}
+main[data-page] .profile-banner {position:relative;overflow:hidden}
+.profile-banner::after {content:"";position:absolute;inset:0 8px 0 auto;width:100px;background:url('/lunch-buddy.png') center 24% / 92px auto no-repeat;opacity:.09;transform:rotate(-13deg);pointer-events:none}
+main[data-page] .setting-row {background:transparent}
+main[data-page] .rank em:has(svg) {background:transparent;position:relative}
+.rank em svg {position:absolute;width:23px;height:23px;fill:currentColor;stroke-width:1.4}
+.rank em:has(svg) span {position:relative;color:white;font-size:10px;line-height:1;padding-top:4px}
+main[data-page] .rank:nth-of-type(1) em {color:#eeb42b}
+main[data-page] .rank:nth-of-type(2) em {color:#9ca9b4}
+main[data-page] .rank:nth-of-type(3) em {color:#db9b71}
+main[data-page] .sheet {border-radius:20px 20px 0 0}
+main[data-page] .top .sheet {border-radius:0 0 18px 18px}
+main[data-page] .settings-sheet .primary {border-radius:24px}
+main[data-page] nav {background:#fff;border-color:#eeebea}
