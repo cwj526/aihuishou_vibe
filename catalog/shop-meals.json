@@ -1,0 +1,134 @@
+[
+  {
+    "shop": "福百分脆皮烧鸡·中华土鸡(双阳店)",
+    "name": "【招牌套餐】脆皮烧鸡半只+主食自选",
+    "p": 50.8,
+    "fee": 0.4,
+    "t": 33,
+    "monthlySales": "700+",
+    "image": "/img/catalog/24808792450.jpg",
+    "source": "Safari 菜单 24808792450",
+    "c": "中餐",
+    "tags": [
+      "鸡肉"
+    ],
+    "r": 4.7
+  },
+  {
+    "shop": "虎刈·台式精品便当小吃Tiger Bites（江湾里店）",
+    "name": "卤肉饭",
+    "p": 46,
+    "fee": 0,
+    "t": 30,
+    "monthlySales": "200+",
+    "image": "/img/catalog/13034617966.jpg",
+    "source": "Safari 菜单 13034617966",
+    "c": "中餐",
+    "tags": [
+      "米饭",
+      "猪肉",
+      "葱",
+      "姜",
+      "蒜",
+      "辣椒"
+    ],
+    "r": 4.6
+  },
+  {
+    "shop": "荔银肠粉",
+    "name": "热销主食双拼 / 三拼小吃套餐",
+    "p": 24.8,
+    "fee": 4.5,
+    "t": 40,
+    "monthlySales": "100+",
+    "image": "/img/store/meal0.webp",
+    "source": "用户提供的美团特价外卖截图",
+    "c": "中餐",
+    "tags": [],
+    "r": null
+  },
+  {
+    "shop": "麦当劳＆麦咖啡",
+    "name": "超值满分六件套",
+    "p": 41.3,
+    "fee": 6,
+    "t": 30,
+    "monthlySales": "44",
+    "image": "/img/store/meal1.webp",
+    "source": "用户提供的美团特价外卖截图",
+    "c": "西餐",
+    "tags": [],
+    "r": null
+  },
+  {
+    "shop": "一号广式茶点",
+    "name": "虾饺＋虾仁烧卖＋百酱凤爪（单人套餐）",
+    "p": 33.9,
+    "fee": 2,
+    "t": 47,
+    "monthlySales": "5",
+    "image": "/img/store/meal2.webp",
+    "source": "用户提供的美团特价外卖截图",
+    "c": "中餐",
+    "tags": [
+      "虾",
+      "鸡肉"
+    ],
+    "r": null
+  },
+  {
+    "shop": "潮汕牛肉粿条汤",
+    "name": "新鲜牛腩汤粉面",
+    "p": 18.9,
+    "fee": 4,
+    "t": 50,
+    "monthlySales": "28",
+    "image": "/img/store/meal3.webp",
+    "source": "用户提供的美团特价外卖截图",
+    "c": "粉面",
+    "tags": [
+      "面条",
+      "牛肉"
+    ],
+    "r": null
+  },
+  {
+    "shop": "永和大王",
+    "name": "王选早餐1+1随心配",
+    "p": 16,
+    "fee": 0.2,
+    "t": 30,
+    "monthlySales": "70",
+    "image": "/img/catalog/breakfast.jpg",
+    "source": "用户提供的美团特价外卖截图；时效取区间上限",
+    "c": "中餐",
+    "tags": [],
+    "r": null
+  },
+  {
+    "shop": "刘文祥麻辣烫",
+    "name": "8荤10素东北麻辣烫套餐",
+    "p": 12.3,
+    "fee": 0,
+    "t": 30,
+    "monthlySales": "700+",
+    "image": "/img/catalog/malatang.jpg",
+    "source": "用户提供的美团特价外卖截图；时效取区间上限",
+    "c": "中餐",
+    "tags": [],
+    "r": null
+  },
+  {
+    "shop": "吴茂兴本帮面",
+    "name": "招牌砂锅随心配",
+    "p": 24.9,
+    "fee": 0,
+    "t": 30,
+    "monthlySales": "600+",
+    "image": "/img/catalog/noodle.jpg",
+    "source": "用户提供的美团特价外卖截图；时效取区间上限",
+    "c": "中餐",
+    "tags": [],
+    "r": null
+  }
+]

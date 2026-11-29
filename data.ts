@@ -1,18 +1,8 @@
-import tigerBites from "./catalog/tiger-bites.json";
-
-export const meals = tigerBites.meals.map((dish, i) => {
-  const tags = ["米饭"];
-  if (dish.name.includes("鸡")) tags.push("鸡肉");
-  if (dish.name.includes("牛")) tags.push("牛肉");
-  if (/卤肉|扣肉|大排/.test(dish.name)) tags.push("猪肉");
-  const ingredients = [...tags, ...["葱","姜","蒜","辣椒"].filter(x => dish.description.includes(x))];
-  return {
-    i, name: dish.name, image: dish.image, mainDishId: String(dish.id),
-    contents: dish.description.includes("配菜") ? dish.name + " · 每日配菜" : dish.name,
-    shop: tigerBites.shop, c: "中餐", p: dish.min_price, fee: tigerBites.deliveryFeeEstimate,
-    t: tigerBites.deliveryMinutes, r: tigerBites.rating, tags, ingredients,
-  };
-});
+import catalog from "./catalog/shop-meals.json";
+export const meals = catalog.map((dish, i) => ({
+  ...dish, i, r: dish.r ?? 0, ingredients: dish.tags, mainDishId: dish.name,
+  contents: dish.name === "卤肉饭" ? "卤肉 · 米饭 · 每日配菜" : dish.name,
+}));
 export const labels = [
   "不想动脑，帮我安排",
   "忙到飞起",

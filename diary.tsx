@@ -48,9 +48,9 @@ function sample(day: number, mealId: number) {
 }
 export const weeks = [
   { range: "11.23 — 11.29 · 本周", orders: [sample(27,2),sample(26,3),sample(25,4),sample(24,5),sample(23,6)] },
-  { range: "11.16 — 11.22 · 上周", orders: [sample(20,7),sample(19,8),sample(17,9),sample(16,10)] },
+  { range: "11.16 — 11.22 · 上周", orders: [sample(20,7),sample(19,8),sample(17,2),sample(16,3)] },
   { range: "11.09 — 11.15 · 前两周", orders: [sample(13,0),sample(11,1),sample(9,2)] },
-].map(week => ({ ...week, title: "台式便当常客", review: "这周选了" + week.orders.length + "顿台式饭。最晚一笔记录是" + week.orders[0].meal.name + "。" }));
+].map(week => ({ ...week, title: "午餐换着吃", review: "这周选了" + week.orders.length + "份午餐。最晚一笔记录是" + week.orders[0].meal.name + "。" }));
 export type LunchOrder = ReturnType<typeof order>;
 export const completedOrders = weeks
   .flatMap((w) => w.orders)
