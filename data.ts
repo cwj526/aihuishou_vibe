@@ -10,6 +10,14 @@ export const meals =
         i,
         name,
         tags,
+        mainDishId:
+          "tomato_fish steamed_bass grilled_mackerel teriyaki_salmon mushroom_chicken chicken_noodle tomato_beef japanese_chicken chicken_grain beef_pasta bibimbap tofu_egg beef_noodle fried_chicken cilantro_beef scallion_noodle".split(
+            " ",
+          )[i],
+        contents:
+          "番茄鱼片·米饭·时蔬 清蒸鲈鱼·米饭·时蔬 盐烤青花鱼·米饭·时蔬 照烧三文鱼·米饭·时蔬 香菇滑鸡·米饭·时蔬 鸡丝汤面·时蔬 番茄牛腩·米饭·时蔬 日式照烧鸡·米饭·时蔬 鸡胸肉·杂粮·蔬菜 黑椒牛肉·意面·时蔬 煎蛋·拌饭·蔬菜 蒸蛋豆腐·米饭·时蔬 牛肉汤面·青菜 炸鸡·米饭·时蔬 香菜牛肉·米饭·时蔬 葱油拌面·青菜".split(
+            " ",
+          )[i],
         shop: "小满鱼饭 江南蒸坊 一木食堂 一木食堂 巷里小灶 青禾面馆 巷里小灶 春日食堂 青禾厨房 西街厨房 首尔小馆 蒸有味 兰州面坊 金禾便当 巷里小灶 青禾面馆".split(
           " ",
         )[i],
