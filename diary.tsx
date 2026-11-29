@@ -163,39 +163,12 @@ export function Diary({
       </div>
       {[...(index === 0 ? selections : []), ...orders].map((o) => (
         <article key={o.id} id={o.id} className="record">
-          <div className="record-heading">
-            <span className="shop-monogram" aria-hidden="true">{o.meal.shop.slice(0, 2)}</span>
-            <div>
-              <b>
-                {o.meal.shop}
-                <ChevronRight />
-              </b>
-              <small className="record-time">
-                {o.selected
-                  ? "本次会话"
-                  : `11月${o.day}日 周${"日一二三四五六"[new Date(o.date + "T12:00:00").getDay()]}`}{" "}
-                {o.orderTime}
-              </small>
+          <div className="diary-purchase">
+            <img src={o.items[0].image} alt={o.items[0].name}/>
+            <div><strong>{o.meal.shop}</strong><p>{o.items.map(i=>i.name).join("、")}</p>
+              <small>{o.selected ? "本次会话" : `11月${o.day}日 周${"日一二三四五六"[new Date(o.date+"T12:00:00").getDay()]}`} {o.orderTime}</small>
             </div>
-            <small>{o.selected ? "模拟选定" : "已完成"}</small>
-          </div>
-          <div className="record-main">
-            <div className={o.items.length === 1 ? "record-items single-item" : "record-items"}>
-              {o.items.map((i) => (
-                <figure key={i.name}>
-                  <img src={i.image} alt={i.name} />
-                  <figcaption>{i.name}{o.items.length === 1 && (
-                    <small>{o.meal.contents !== i.name ? o.meal.contents : o.meal.c + " · ×" + i.quantity}</small>
-                  )}</figcaption>
-                </figure>
-              ))}
-            </div>
-            <div className="record-link">
-              <b>{money(o.paid)}</b>
-              <small>
-                {o.selected ? "预计含配送" : "共" + o.quantity + "件"}
-              </small>
-            </div>
+            <aside><small>{o.selected ? "模拟选定" : "已完成"}</small><b>{money(o.paid)}</b></aside>
           </div>
           <div className="feedback">
             {[1, -1].map((v) => (

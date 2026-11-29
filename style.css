@@ -1123,3 +1123,35 @@ main[data-page="0"] .app-content {
 
 .cuisine-options {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 .cuisine-options button {padding:8px 0;white-space:nowrap;font-size:13px}
+
+main[data-page="0"] {--avatar-column:32px;--message-gap:8px;--message-start:calc(var(--chat-inset) + var(--avatar-column) + var(--message-gap))}
+.opening,.greeting,.chat-turn .greeting {display:grid;grid-template-columns:var(--avatar-column) minmax(0,1fr);gap:var(--message-gap);margin-inline:var(--chat-inset);padding-inline:0}
+.opening img,.greeting img {width:var(--avatar-column);height:auto;aspect-ratio:1;object-fit:contain}
+.opening h1,.greeting p {margin:0;max-width:none;width:100%}
+.opening h1 {text-align:center}
+.scenarios {margin-inline:var(--message-start) var(--chat-inset)}
+.chat-turn .greeting {margin-inline:0}
+.proposal-card {margin-left:calc(var(--avatar-column) + var(--message-gap));width:calc(100% - var(--avatar-column) - var(--message-gap))}
+.proposal-images {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.preview-dish {display:grid;align-content:start;gap:3px;min-width:0}
+.preview-dish img {width:100%;display:block}
+.preview-dish strong {font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.preview-dish em {color:var(--price);font-style:normal;font-weight:650;font-size:13px}
+.preview-dish em small {display:inline;font-size:10px;font-weight:400}
+.profile-banner {height:72px;background:linear-gradient(#ffe334,#fff2bc);padding:4px 20px 14px}
+.profile-banner img {height:54px;width:58px;object-fit:contain}
+.settings-card {position:relative;margin-top:-10px;padding:0 12px}
+.setting-row {display:grid;grid-template-columns:36px minmax(0,1fr) 18px;align-items:center;gap:10px;width:100%;background:white;padding:14px 0;text-align:left;border-radius:0}
+.setting-row + .setting-row {border-top:1px solid var(--line)}
+.setting-row i {display:grid;place-items:center;height:36px;border-radius:50%;background:#fff0dd;color:#ea7824}
+.setting-row:nth-child(2) i {background:#edf6da;color:#6c9825}
+.setting-row:nth-child(3) i {background:#fff4cb;color:#bd8514}
+.setting-row>svg {color:#777}
+.setting-row strong {font-size:15px}
+.setting-summary {display:flex;flex-wrap:wrap;gap:4px;color:#666;font-size:13px;margin-top:3px}
+.setting-summary small {padding:2px 6px;border-radius:5px;background:#fff4c8;color:#524629}
+.ranking-card h2>svg {color:#de9900}
+.settings-sheet h2 {position:relative;justify-content:center;min-height:32px}
+.settings-sheet h2 button {position:absolute;right:0}
+.habit-heading {display:flex;justify-content:space-between;align-items:center}
+.pref-fields input[type=range] {padding:0;height:24px;accent-color:var(--brand)}

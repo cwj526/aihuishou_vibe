@@ -1,4 +1,5 @@
 import {
+  Utensils, Trophy,
   Zap,
   Wallet,
   Leaf,
@@ -162,7 +163,9 @@ function AppShell() {
     if (page === 3 && content.current)
       content.current.scrollTop = ranking ? 0 : profileScroll.current;
   }, [ranking, page]);
-  const preferenceSheet = modal === "我的忌口" || modal === "饮食习惯";
+  const preferenceSheet = ["我的忌口","饮食习惯","午餐预算"].includes(modal);
+  const [budgetDraft, setBudgetDraft] = S(budget);
+  const [addingHabit, setAddingHabit] = S(false);
   const shadeRef = React.useRef<HTMLDivElement>(null);
   React.useLayoutEffect(() => {
     const viewport = window.visualViewport,
@@ -414,6 +417,8 @@ function AppShell() {
     : recommend(f, scene, noodle, []);
   const edit = (s: string) => {
       M(s);
+      setBudgetDraft(budget);
+      setAddingHabit(false);
       C("");
       T([...(s === "我的忌口" ? ban : habit)]);
     },
@@ -612,11 +617,11 @@ function AppShell() {
                     <small>结合你的饮食习惯为你挑选 · {items.length}份</small>
                     <div className="proposal-images">
                       {items.slice(0, 3).map((m) => (
-                        <img
-                          key={m.i}
-                          src={meals[m.i].image}
-                          alt={m.name}
-                        />
+                        <span className="preview-dish" key={m.i}>
+                          <img src={m.image} alt="" />
+                          <strong>{m.name}</strong>
+                          <em>¥{deliveredPrice(m).toFixed(1)} <small>含配送</small></em>
+                        </span>
                       ))}
                     </div>
                     <span>
@@ -742,126 +747,24 @@ function AppShell() {
           </section>
         ) : (
           <>
-            {["我的忌口", "饮食习惯", "午餐预算", "我的用餐排行"].map(
-              (s) => (
-                <section key={s}>
-                  <h2>
-                    {s}
-                    {s === "我的用餐排行" && (
-                      <button
-                        className="right"
-                        onClick={() => {
-                          profileScroll.current =
-                            content.current?.scrollTop ?? 0;
-                          history.pushState(
-                            { fromProfile: true },
-                            "",
-                            "#me/ranking",
-                          );
-                          setRanking(true);
-                        }}
-                      >
-                        更多
-                        <ChevronRight />
-                      </button>
-                    )}
-                    {(s === "我的忌口" || s === "饮食习惯") && (
-                      <button className="right" onClick={() => edit(s)}>
-                        编辑
-                      </button>
-                    )}
-                  </h2>
-                  {s === "我的用餐排行" ? (
-                    <>
-                      <Ranking limit={3} />
-                    </>
-                  ) : s === "午餐预算" ? (
-                    <>
-                      <strong className="money">{budget}</strong> 元 / 餐左右
-                      <input
-                        type="range"
-                        aria-label="单餐预算"
-                        min="10"
-                        max="80"
-                        step="5"
-                        value={budget}
-                        onChange={(e) => V(+e.target.value)}
-                      />
-                      <div className="ends">
-                        <span>¥10</span>
-                        <span>¥80</span>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      {s === "饮食习惯" && (
-                        <h4 className="noted-title">已备注的饮食习惯</h4>
-                      )}
-                      {(s === "我的忌口" ? ban : habit).map((x) =>
-                        btn(
-                          x + " ×",
-                          () =>
-                            s === "我的忌口"
-                              ? X(ban.filter((k) => k !== x))
-                              : H(habit.filter((k) => k !== x)),
-                          "tag",
-                        ),
-                      )}
-                      {s === "饮食习惯" && habit.some((x) => !habits.includes(x)) && (
-                        <p>
-                          <small>自定义备注已记录，仅预设习惯参与排序。</small>
-                        </p>
-                      )}
-                      {s === "饮食习惯" && (
-                        <div className="habit-insights">
-                          <h4>
-                            <Sparkles /> 根据你近期饮食总结：
-                          </h4>
-                          {!suggestions.length && (
-                            <p>暂时没有新的饮食习惯发现</p>
-                          )}
-                          {suggestions.map((x) => (
-                            <p key={x}>
-                              <span>
-                                {x}
-                                <small className="habit-evidence">
-                                  {x === "高蛋白质"
-                                    ? "本周 " +
-                                      weeks[0].orders.filter((o) =>
-                                        o.meal.ingredients.includes("牛肉"),
-                                      ).length +
-                                      " 顿含牛肉"
-                                    : "本周尝过" +
-                                      [
-                                        ...new Set(
-                                          weeks[0].orders
-                                            .map((o) => o.meal.c)
-                                            .filter((c) =>
-                                              ["西餐", "日料", "韩餐"].includes(
-                                                c,
-                                              ),
-                                            ),
-                                        ),
-                                      ].join("、")}
-                                </small>
-                              </span>
-                              {btn(
-                                "采纳",
-                                () => {
-                                  H([...habit, x]);
-                                  Y([...used, x]);
-                                },
-                                "right",
-                              )}
-                            </p>
-                          ))}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </section>
-              ),
-            )}
+            <div className="profile-banner"><img src="/lunch-buddy.png" alt="" /></div>
+            <section className="settings-card">
+              {["我的忌口","饮食习惯","午餐预算"].map((name,i) => {
+                const Icon = [Utensils,Leaf,Wallet][i];
+                return <button className="setting-row" key={name} onClick={() => edit(name)}>
+                  <i><Icon/></i><span><strong>{name}</strong>
+                    <span className="setting-summary">{i === 0 ? ban.join("、") || "暂无忌口" : i === 2 ? budget + "元左右" :
+                      habit.length ? habit.map(x => <small key={x}>{x}</small>) : "暂未备注"}</span>
+                  </span><ChevronRight/>
+                </button>;
+              })}
+            </section>
+            <section className="ranking-card"><h2><Trophy/> 我的用餐排行
+              <button className="right" aria-label="查看完整用餐排行" onClick={() => {
+                profileScroll.current = content.current?.scrollTop ?? 0;
+                history.pushState({fromProfile:true}, "", "#me/ranking");
+                setRanking(true);
+              }}><ChevronRight/></button></h2><Ranking limit={3}/></section>
           </>
         )}
       </div>
@@ -939,7 +842,7 @@ function AppShell() {
           onClick={() => M("")}
         >
           <div
-            className="sheet"
+            className={preferenceSheet ? "sheet settings-sheet" : "sheet"}
             role="dialog"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1079,54 +982,34 @@ function AppShell() {
                   )}
                 </div>
               </>
-            ) : ["我的忌口", "饮食习惯"].includes(modal) ? (
+            ) : preferenceSheet ? (
               <div className="pref-fields">
-                <div className="pref-options">
-                  {[
-                    ...new Set(
-                      modal === "我的忌口"
-                        ? [
-                            ...ban,
-                            "香菜",
-                            "洋葱",
-                            "鱼肉",
-                            "鸡蛋",
-                            "牛肉",
-                            "葱",
-                            "鸡肉",
-                          ]
-                        : [...habit, ...habits],
-                    ),
-                  ].map((x) =>
-                    btn(
-                      x,
-                      () =>
-                        T(
-                          sel.includes(x)
-                            ? sel.filter((k) => k !== x)
-                            : [...sel, x],
-                        ),
-                      sel.includes(x) ? "yellow" : "",
-                    ),
-                  )}
-                </div>
-                <input
-                  aria-label="自定义名称"
-                  placeholder="输入自定义名称"
-                  value={custom}
-                  onChange={(e) => C(e.target.value)}
-                />
-                {btn(
-                  "保存",
-                  () => {
-                    const next = [
-                      ...new Set([...sel, custom.trim()].filter(Boolean)),
-                    ];
-                    modal === "我的忌口" ? X(next) : H(next);
-                    M("");
-                  },
-                  "primary",
-                )}
+                {modal === "午餐预算" ? <>
+                  <div><strong className="money">{budgetDraft}</strong> 元 / 餐左右</div>
+                  <input type="range" aria-label="单餐预算" min="10" max="80" step="5" value={budgetDraft} onChange={e=>setBudgetDraft(+e.target.value)}/>
+                  <div className="ends"><span>¥10</span><span>¥80</span></div>
+                </> : <>
+                  {modal === "饮食习惯" && <>
+                    <div className="habit-heading"><b>已备注的饮食习惯</b>{btn("＋ 添加",()=>setAddingHabit(true),"right")}</div>
+                    <div className="pref-options">{sel.map(x=>btn(x+" ×",()=>T(sel.filter(t=>t!==x)),"tag"))}</div>
+                  </>}
+                  {(modal === "我的忌口" || addingHabit) && <>
+                    <div className="pref-options">{[...new Set(modal === "我的忌口" ? [...ban,...sel,"香菜","洋葱","鱼肉","鸡蛋","牛肉","葱","鸡肉"] : habits)].map(x=>
+                      btn(x,()=>T(sel.includes(x)?sel.filter(t=>t!==x):[...sel,x]),sel.includes(x)?"yellow":""))}</div>
+                    <input aria-label="自定义名称" placeholder="输入自定义名称" value={custom} onChange={e=>C(e.target.value)}/>
+                  </>}
+                  {modal === "饮食习惯" && <div className="habit-insights"><h4><Sparkles/> 根据你近期饮食总结：</h4>
+                    {suggestions.filter(x=>!sel.includes(x)).map(x=><p key={x}>{x}{btn("采纳",()=>T([...sel,x]),"right")}</p>)}
+                    {suggestions.every(x=>sel.includes(x)) && <small>暂时没有新的饮食习惯发现</small>}
+                  </div>}
+                </>}
+                {btn("确认保存",()=>{
+                  const next=[...new Set([...sel,custom.trim()].filter(Boolean))];
+                  if(modal === "午餐预算") V(budgetDraft);
+                  else if(modal === "我的忌口") X(next);
+                  else { H(next); Y([...used,...suggestions.filter(x=>next.includes(x))]); }
+                  M("");
+                },"primary")}
               </div>
             ) : (
               <>
