@@ -22,6 +22,7 @@ import { IPhone17Frame } from "./iPhone17Frame";
 import { createRoot } from "react-dom/client";
 import { meals, labels, fresh, habits, deliveredPrice } from "./data";
 import "./style.css";
+import { Checkout } from "./Checkout";
 import { MeituanHome } from "./MeituanHome";
 import {
   Diary,
@@ -134,6 +135,7 @@ function AppShell() {
     ),
     [order, setOrder] = S<LunchOrder | null>(readOrder),
     [used, Y] = S<string[]>([]);
+  const [checkoutId, setCheckoutId] = S<number | null>(null);
   const [draft, setDraft] = S<number | null>(null);
   const delivery = React.useRef(page === 1 ? 1 : 0);
   const chatScroll = React.useRef<number | null>(null);
@@ -217,6 +219,7 @@ function AppShell() {
     const change = () => {
       clearTimeout(pending.current);
       B(false);
+      setCheckoutId(null);
       const current = readOrder();
       setOrder(current);
       if (current) setWeek(weeks.findIndex((w) => w.orders.includes(current)));
@@ -474,8 +477,14 @@ function AppShell() {
     (x) => !used.includes(x) && !habit.includes(x),
   );
   if (page === 4) return <MeituanHome offset={storeScroll} onEnter={() => go(0)} />;
-  return (
-    <main data-page={page}>
+  return (<>
+    {checkoutId !== null && <Checkout meal={meals[checkoutId]} photo={img(checkoutId)}
+      close={() => history.back()} showDiary={() => {
+        setCheckoutId(null);
+        history.replaceState(null, "", "#diary");
+        go(2);
+      }} />}
+    <main data-page={page} style={checkoutId !== null ? {display:"none"} : undefined}>
       <header className="delivery-header">
         {page < 2 ? (
           <>
@@ -680,8 +689,8 @@ function AppShell() {
                     {btn(
                       "就吃它",
                       () => {
-                        K(m.i);
-                        M("确认午餐");
+                        history.pushState(null, "", "#proposal/checkout");
+                        setCheckoutId(m.i);
                       },
                       "red",
                     )}
@@ -1174,7 +1183,7 @@ function AppShell() {
         </div>
       )}
     </main>
-  );
+  </>);
 }
 createRoot(document.getElementById("root")!).render(
   <IPhone17Frame>
