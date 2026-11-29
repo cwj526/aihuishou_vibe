@@ -6,7 +6,7 @@
 .tour-copy{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:start}
 .tour-copy b{background:#ffdc35;border-radius:12px;padding:2px 8px;font-size:12px}
 .tour-copy strong{font-size:15px}.tour-copy p{grid-column:2;margin:0;font-size:13px;line-height:1.5;color:#444}
-.tour-tip footer{display:flex;justify-content:space-between;margin-top:14px}
+.tour-actions{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-top:14px}
 .tour-tip button{background:transparent;color:#666;padding:6px;border:0}
 .tour-tip .tour-next{background:linear-gradient(#ffe875,#ffd000);border-radius:20px;color:#211b00;font-weight:700;padding:8px 17px}
 @media(prefers-reduced-motion:no-preference){.tour-copy{animation:tour-appear .22s ease-out}.tour-tip{transition:top .22s ease-out}@keyframes tour-appear{from{opacity:.45}to{opacity:1}}}

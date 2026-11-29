@@ -34,7 +34,7 @@ export function OnboardingTour({finish}:{finish:()=>void}) {
     <div className="tour-tip" ref={card} style={{top:box.y}}>
       <i className={box.above?"below":""} style={{left:box.arrow}}/>
       <div className="tour-copy" aria-live="polite"><b>{index+1}/4</b><strong id="tour-title">{title}</strong><p>{body}</p></div>
-      <footer><button onClick={finish}>跳过</button><button className="tour-next" onClick={()=>index===3?finish():next(index+1)}>{index===3?"开始安排午餐":"下一步"}</button></footer>
+      <div className="tour-actions"><button onClick={finish}>跳过</button><button className="tour-next" onClick={()=>index===3?finish():next(index+1)}>{index===3?"开始安排午餐":"下一步"}</button></div>
     </div>
   </div>
 }
