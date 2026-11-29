@@ -8,6 +8,7 @@ import {
 import { meals } from "./data";
 import "./diary.css";
 
+const orderTime = "11:42";
 function order(day: number, mealId: number, unitPrice: number) {
   const meal = meals[mealId],
     packing = 1,
@@ -134,46 +135,43 @@ export function Diary({
         <small>共 {orders.length} 顿</small>
       </div>
       {orders.map((o) => (
-        <div key={o.id}>
-          <div className="record-date">
-            11月{o.day}日 周
-            {"日一二三四五六"[new Date(Date.UTC(2026, 10, o.day)).getUTCDay()]}
+        <article key={o.id} className="record">
+          <div className="record-heading">
+            <b>
+              {o.meal.shop}
+              <ChevronRight />
+            </b>
+            <small>已完成</small>
           </div>
-          <article className="record">
-            <div className="record-main">
-              <Photo entry={o} />
-              <div>
-                <label>
-                  {o.meal.shop}
-                  <ChevronRight />
-                </label>
-                <h3>{o.meal.name}</h3>
-                <small>已完成</small>
-              </div>
-              <div className="record-link">
-                <b>{money(o.paid)}</b>
-                <button onClick={() => open(o)}>
-                  查看订单
-                  <ChevronRight />
-                </button>
-              </div>
+          <small className="record-time">
+            11月{o.day}日 周
+            {"日一二三四五六"[new Date(Date.UTC(2026, 10, o.day)).getUTCDay()]}{" "}
+            {orderTime}
+          </small>
+          <div className="record-main">
+            <Photo entry={o} />
+            <h3>{o.meal.name}</h3>
+            <div className="record-link">
+              <b>{money(o.paid)}</b>
+              <small>共1件</small>
             </div>
-            <div className="feedback">
-              这顿吃得怎么样？
-              <span />
-              {[1, -1].map((v) => (
-                <button
-                  key={v}
-                  aria-label={v === 1 ? "满意" : "不满意"}
-                  aria-pressed={feedback[o.id] === v}
-                  onClick={() => vote(o.id, v)}
-                >
-                  {v === 1 ? <ThumbsUp /> : <ThumbsDown />}
-                </button>
-              ))}
-            </div>
-          </article>
-        </div>
+          </div>
+          <div className="feedback">
+            {[1, -1].map((v) => (
+              <button
+                key={v}
+                aria-label={v === 1 ? "满意" : "不满意"}
+                aria-pressed={feedback[o.id] === v}
+                onClick={() => vote(o.id, v)}
+              >
+                {v === 1 ? <ThumbsUp /> : <ThumbsDown />}
+              </button>
+            ))}
+            <button className="view-order" onClick={() => open(o)}>
+              查看订单
+            </button>
+          </div>
+        </article>
       ))}
     </div>
   );
@@ -193,7 +191,7 @@ export function OrderDetail({
     ["配送服务", "美团快送"],
     ["配送骑手", "小栗（模拟）"],
     ["订单号码", o.id],
-    ["下单时间", "2026-11-" + String(o.day).padStart(2, "0") + " 11:42"],
+    ["下单时间", "2026-11-" + String(o.day).padStart(2, "0") + " " + orderTime],
     ["支付方式", "模拟支付（实付 " + money(o.paid) + "）"],
   ];
   return (

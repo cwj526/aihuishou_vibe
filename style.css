@@ -709,21 +709,13 @@ input[type="range"] {
   padding: 0 16px;
 }
 .delivery-header strong {
-  display: grid;
-  justify-items: center;
-  gap: 3px;
   line-height: 26px;
   white-space: nowrap;
   font-size: 21px;
   font-weight: 750;
 }
-.delivery-header strong:after {
-  content: "";
-  display: block;
-  width: 24px;
-  height: 3px;
-  border-radius: 2px;
-  background: #19160e;
+main[data-page="3"] > header {
+  justify-content: center;
 }
 .delivery-header svg {
   width: 23px;

@@ -5,7 +5,6 @@
   min-height: 100%;
 }
 .diary section,
-.diary article,
 .order-detail section {
   box-shadow: 0 2px 8px #30241409;
 }
@@ -109,73 +108,80 @@
   color: #614733;
   font-size: 13px;
 }
-.records-head,
-.record-date {
+.records-head {
   margin: 12px 16px 4px;
 }
 .records-head h2 {
   margin: 0;
 }
-.record-date {
-  color: #666;
-  font-size: 13px;
-}
 .record {
+  margin: 8px 12px;
   padding: 10px 12px;
-  margin-top: 4px;
+  border-radius: 12px;
+}
+.record-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 18px;
+}
+.record-heading b {
+  font-size: 15px;
+}
+.record-heading svg,
+.order-detail h4 svg {
+  width: 13px;
+}
+.record-time {
+  display: block;
+  font-size: 11px;
+  line-height: 14px;
 }
 .record-main {
   gap: 10px;
+  margin: 5px 0;
   justify-content: flex-start;
 }
 .record-main img,
 .bill-item img {
-  width: 62px;
+  width: 64px;
   aspect-ratio: 1;
-  border-radius: 9px;
   object-fit: cover;
+  border-radius: 8px;
 }
 .record-main h3 {
   font-size: 14px;
-  margin: 2px 0;
-}
-.record-main svg,
-.order-detail h4 svg {
-  width: 13px;
-}
-.record-main label {
-  color: #6b452f;
-}
-.record-main small {
-  background: #f3f3f3;
-  border-radius: 4px;
-  padding: 1px 5px;
+  margin: 0;
 }
 .record-link {
   margin-left: auto;
+  flex: none;
   align-items: flex-end;
   flex-direction: column;
-  gap: 7px;
-  flex: none;
 }
-.record-link b,
+.record-link b {
+  font-size: 17px;
+  color: var(--ink);
+}
 .bill-total strong {
   color: var(--price);
   font-size: 17px;
 }
-.record-link button {
-  padding: 2px 0;
-  background: white;
-  font-size: 12px;
-  color: #666;
-}
 .record .feedback {
-  margin-top: 8px;
-  padding-top: 4px;
-  font-size: 11px;
+  border: 0;
+  padding: 0;
+  gap: 4px;
 }
 .record .feedback button {
-  padding: 3px 7px;
+  padding: 3px 8px;
+  min-height: 26px;
+}
+.record .feedback .view-order {
+  margin-left: auto;
+  background: white;
+  border: 1px solid #dedede;
+  border-radius: 8px;
+  font-size: 12px;
 }
 .order-detail section {
   padding: 14px;
