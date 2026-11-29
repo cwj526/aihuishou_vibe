@@ -686,7 +686,7 @@ function AppShell() {
                   </small>
                   <footer>
                     <small>含配送</small>
-                    <strong>¥{deliveredPrice(m)}</strong>
+                    <strong>¥{deliveredPrice(m).toFixed(1)}</strong>
                     {btn(
                       "就吃它",
                       () => {
@@ -1143,11 +1143,11 @@ function AppShell() {
                     <small>{meals[pick].contents}</small>
                   </div>
                 </div>
-                {order && <p>上次实付 ¥{order.paid.toFixed(2)}</p>}
+                {order && <p>上次实付 ¥{order.paid.toFixed(1)}</p>}
                 <p>
-                  本次餐品 ¥{meals[pick].p} ＋ 配送 ¥{meals[pick].fee}
+                  本次餐品 ¥{meals[pick].p.toFixed(1)} ＋ 配送 ¥{meals[pick].fee.toFixed(1)}
                 </p>
-                <p>预计合计 ¥{deliveredPrice(meals[pick])}</p>
+                <p>预计合计 ¥{deliveredPrice(meals[pick]).toFixed(1)}</p>
                 {modal === "确认午餐" ? (
                   <div className="actions">
                     {btn("取消", () => M(""))}

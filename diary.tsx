@@ -88,7 +88,7 @@ export function selection(mealId: number): LunchOrder {
     paid: deliveredPrice(meal),
   };
 }
-const money = (v: number) => "¥" + v.toFixed(2);
+const money = (v: number) => "¥" + v.toFixed(1);
 export function Diary({
   index,
   selections,

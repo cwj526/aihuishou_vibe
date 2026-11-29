@@ -34,5 +34,5 @@ export const habits = [
 ];
 
 export function deliveredPrice(meal: (typeof meals)[number]) {
-  return meal.p + meal.fee;
+  return (Math.round(meal.p * 10) + Math.round(meal.fee * 10)) / 10;
 }

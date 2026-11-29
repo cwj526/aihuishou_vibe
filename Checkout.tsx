@@ -15,7 +15,7 @@ export function Checkout({ meal, photo, close, showDiary }: Props) {
   const [start] = useState(Date.now);
   const time = (minutes: number) => new Date(start + minutes * 60000)
     .toLocaleTimeString("zh-CN", {hour:"2-digit", minute:"2-digit", hour12:false});
-  const total = deliveredPrice(meal).toFixed(2);
+  const total = deliveredPrice(meal).toFixed(1);
   return <main className="checkout" aria-label="确认订单">
     <div className="co-top">
       <button aria-label="返回午餐提案" onClick={close}><ChevronLeft/></button>
@@ -31,10 +31,10 @@ export function Checkout({ meal, photo, close, showDiary }: Props) {
       </div>
       <div className="co-card">
         <div className="co-shop">{meal.shop}<small>商家自配</small></div>
-        <div className="co-item">{photo}<div><div className="co-itemtitle"><b>{meal.name}</b><strong>¥{meal.p.toFixed(2)}</strong></div>
+        <div className="co-item">{photo}<div><div className="co-itemtitle"><b>{meal.name}</b><strong>¥{meal.p.toFixed(1)}</strong></div>
           <div className="co-contents"><b>套餐组成</b><p>{meal.contents.replaceAll("·","、")}</p><small>×1</small></div>
         </div></div>
-        <div className="co-line">用户配送费<b>¥{meal.fee.toFixed(2)}</b></div>
+        <div className="co-line">用户配送费<b>¥{meal.fee.toFixed(1)}</b></div>
         <div className="co-line">美团红包<span>暂无可用红包</span></div>
         <div className="co-line co-note"><label htmlFor="co-note">备注</label><input id="co-note" placeholder="请填写您的要求" maxLength={100}/></div>
         <div className="co-line">餐具<span>按餐量提供</span></div>
