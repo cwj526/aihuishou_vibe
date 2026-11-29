@@ -125,6 +125,20 @@
   justify-content: space-between;
   line-height: 18px;
 }
+.record-heading {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.record-heading > small {
+  margin-left: auto;
+  align-self: flex-start;
+}
+.shop-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 7px;
+  flex: none;
+}
 .record-heading b {
   font-size: 15px;
 }
@@ -139,19 +153,43 @@
 }
 .record-main {
   gap: 10px;
-  margin: 5px 0;
+  margin: 10px 0 8px;
   justify-content: flex-start;
 }
-.record-main img,
 .bill-item img {
   width: 64px;
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: 8px;
 }
-.record-main h3 {
-  font-size: 14px;
+.record-items {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  min-width: 0;
+  flex: 1;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.record-items figure {
   margin: 0;
+  flex: 0 0 clamp(68px, calc((100% - 12px) / 3), 80px);
+  min-width: 0;
+}
+.record-items img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.record-items figcaption {
+  font-size: 12px;
+  margin-top: 3px;
+  color: #555;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .record-link {
   margin-left: auto;

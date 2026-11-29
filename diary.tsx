@@ -9,7 +9,23 @@ import { meals } from "./data";
 import "./diary.css";
 
 const orderTime = "11:42";
-function order(day: number, mealId: number, unitPrice: number) {
+function item(name: string, image: string, unitPrice: number, quantity = 1) {
+  return { name, image, unitPrice, quantity };
+}
+function dish(name: string, asset: string, unitPrice: number) {
+  return item(name, "/order-items/" + asset + ".webp", unitPrice);
+}
+function whole(mealId: number, unitPrice: number) {
+  return item(meals[mealId].name, "/img/" + mealId + ".jpg", unitPrice);
+}
+const rice = (name: string) => dish(name, "rice", 3);
+const greens = dish("清炒时蔬", "greens", 3);
+const chicken = dish("香菇滑鸡", "chicken", 17);
+function order(
+  day: number,
+  mealId: number,
+  ...items: ReturnType<typeof item>[]
+) {
   const meal = meals[mealId],
     packing = 1,
     delivery = meal.fee,
@@ -17,11 +33,16 @@ function order(day: number, mealId: number, unitPrice: number) {
   return {
     day,
     meal,
-    unitPrice,
+    items,
+    quantity: items.reduce((sum, i) => sum + i.quantity, 0),
     packing,
     delivery,
     discount,
-    paid: unitPrice + packing + delivery - discount,
+    paid:
+      items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0) +
+      packing +
+      delivery -
+      discount,
     id: "DEMO-2611" + day + "-" + String(mealId + 1).padStart(3, "0"),
   };
 }
@@ -32,11 +53,29 @@ export const weeks = [
     review:
       "这周吃了5顿不同主菜的午餐，还尝试了不同菜系。工作可以重复，午饭可不能天天重样！",
     orders: [
-      order(27, 3, 30),
-      order(26, 6, 25),
-      order(25, 1, 29),
-      order(24, 12, 21),
-      order(23, 4, 23),
+      order(
+        27,
+        3,
+        dish("照烧三文鱼", "salmon", 23),
+        rice("日式米饭"),
+        dish("盐水毛豆", "edamame", 4),
+      ),
+      order(26, 6, dish("番茄炖牛腩", "brisket", 19), rice("香软米饭"), greens),
+      order(
+        25,
+        1,
+        dish("清蒸鲈鱼", "bass", 22),
+        rice("白米饭"),
+        dish("蒜蓉菜心", "choy-sum", 4),
+      ),
+      order(
+        24,
+        12,
+        dish("牛肉面", "beef-noodles", 16),
+        dish("卤蛋", "egg", 2),
+        dish("凉拌黄瓜", "cucumber", 3),
+      ),
+      order(23, 4, chicken, rice("香软米饭"), greens),
     ],
   },
   {
@@ -45,10 +84,10 @@ export const weeks = [
     review:
       "四顿午餐，每顿都在20元以内。蒸蛋豆腐饭和热汤面轮着吃，省下预算也吃得满足。",
     orders: [
-      order(20, 11, 18),
-      order(19, 5, 19),
-      order(17, 15, 16),
-      order(16, 13, 20),
+      order(20, 11, dish("蒸蛋豆腐", "tofu", 15), rice("白米饭")),
+      order(19, 5, whole(5, 17), dish("卤蛋", "egg", 2)),
+      order(17, 15, whole(15, 16)),
+      order(16, 13, whole(13, 20)),
     ],
   },
   {
@@ -56,14 +95,15 @@ export const weeks = [
     title: "清爽派干饭人",
     review:
       "清蒸鲈鱼、鸡胸肉谷物碗和香菇滑鸡，这周的三顿午餐都选了少油的搭配。",
-    orders: [order(13, 1, 25), order(11, 8, 28), order(9, 4, 23)],
+    orders: [
+      order(13, 1, dish("清蒸鲈鱼", "bass", 22), rice("白米饭")),
+      order(11, 8, whole(8, 28)),
+      order(9, 4, chicken, rice("香软米饭"), greens),
+    ],
   },
 ];
 export type LunchOrder = ReturnType<typeof order>;
 const money = (v: number) => "¥" + v.toFixed(2);
-function Photo({ entry }: { entry: LunchOrder }) {
-  return <img src={"/img/" + entry.meal.i + ".jpg"} alt={entry.meal.name} />;
-}
 export function Diary({
   index,
   change,
@@ -137,23 +177,40 @@ export function Diary({
       {orders.map((o) => (
         <article key={o.id} className="record">
           <div className="record-heading">
-            <b>
-              {o.meal.shop}
-              <ChevronRight />
-            </b>
+            <img
+              className="shop-logo"
+              src={"/shop-logos/" + o.meal.shop + ".svg"}
+              alt=""
+            />
+            <div>
+              <b>
+                {o.meal.shop}
+                <ChevronRight />
+              </b>
+              <small className="record-time">
+                11月{o.day}日 周
+                {
+                  "日一二三四五六"[
+                    new Date(Date.UTC(2026, 10, o.day)).getUTCDay()
+                  ]
+                }{" "}
+                {orderTime}
+              </small>
+            </div>
             <small>已完成</small>
           </div>
-          <small className="record-time">
-            11月{o.day}日 周
-            {"日一二三四五六"[new Date(Date.UTC(2026, 10, o.day)).getUTCDay()]}{" "}
-            {orderTime}
-          </small>
           <div className="record-main">
-            <Photo entry={o} />
-            <h3>{o.meal.name}</h3>
+            <div className="record-items">
+              {o.items.map((i) => (
+                <figure key={i.name}>
+                  <img src={i.image} alt={i.name} />
+                  <figcaption>{i.name}</figcaption>
+                </figure>
+              ))}
+            </div>
             <div className="record-link">
               <b>{money(o.paid)}</b>
-              <small>共1件</small>
+              <small>共{o.quantity}件</small>
             </div>
           </div>
           <div className="feedback">
@@ -220,14 +277,16 @@ export function OrderDetail({
           {o.meal.shop}
           <ChevronRight />
         </h4>
-        <div className="bill-item">
-          <Photo entry={o} />
-          <div>
-            <b>{o.meal.name}</b>
-            <small>单人套餐 · ×1</small>
+        {o.items.map((i) => (
+          <div className="bill-item" key={i.name}>
+            <img src={i.image} alt={i.name} />
+            <div>
+              <b>{i.name}</b>
+              <small>×{i.quantity}</small>
+            </div>
+            <b>{money(i.unitPrice)}</b>
           </div>
-          <b>{money(o.unitPrice)}</b>
-        </div>
+        ))}
         {[
           ["打包费", money(o.packing)],
           ["配送费", money(o.delivery)],
