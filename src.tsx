@@ -3,9 +3,7 @@ import {
   Wallet,
   Leaf,
   Shuffle,
-  Send,
   WandSparkles,
-  ArrowRight,
   Ellipsis,
   BriefcaseBusiness,
   Gift,
@@ -273,15 +271,21 @@ function AppShell() {
             {!msgs.length ? (
               <>
                 <div className="opening">
-                  <img src="/bowl.svg" alt="米饭搭子" />
-                  <h1>今天午饭，我来安排</h1>
+                  <img src="/lunch-buddy.png" alt="米饭搭子" />
+                  <h1>
+                    今天午饭，我来安排
+                    <i className="rays" aria-hidden="true" />
+                  </h1>
                 </div>
                 <div className="greeting">
-                  <img src="/bowl.svg" alt="" />
+                  <img src="/lunch-buddy.png" alt="" />
                   <p>昨天吃了番茄牛腩饭，今天帮你换个口味吧～</p>
                 </div>
                 <section className="scenarios">
-                  <h2>今天想怎么吃？</h2>
+                  <h2>
+                    今天想怎么吃？
+                    <i className="rays" aria-hidden="true" />
+                  </h2>
                   <div className="quick">
                     {icons.map((Icon, i) => (
                       <button key={i} onClick={() => send(i + 1)}>
@@ -309,7 +313,7 @@ function AppShell() {
                   <button className="arrange" onClick={() => send(0)}>
                     <WandSparkles />
                     {labels[0]}
-                    <ArrowRight />
+                    <ChevronRight />
                   </button>
                 </section>
               </>
@@ -322,7 +326,7 @@ function AppShell() {
                   <React.Fragment key={i}>
                     <p className="bubble">{x}</p>
                     <div className="chat">
-                      <img src="/bowl.svg" alt="搭子" />
+                      <img src="/lunch-buddy.png" alt="搭子" />
                       <p>
                         {busy && i === msgs.length - 1
                           ? "正在整理你的午餐需求…"
@@ -589,7 +593,12 @@ function AppShell() {
             disabled={busy || draft === null}
             onClick={() => draft !== null && send(draft)}
           >
-            <Send />
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path
+                fill="currentColor"
+                d="M20.8 2.7 2.9 9.6c-.9.4-.9 1.5.1 1.8l6 1.9 7.1-6.2-5.5 7.7 1.7 5.5c.3 1 1.5 1.1 2 .2l7.8-16.4c.5-1-.3-1.9-1.3-1.4Z"
+              />
+            </svg>
           </button>
         </div>
       )}
@@ -613,7 +622,7 @@ function AppShell() {
                 strokeLinejoin="round"
               >
                 {i === 0 ? (
-                  <path d="M6 17c1-8 5-13 8-13s7 5 8 13l1 4-5-1-4 2-4-2-5 1z M11 13q3-4 6 0-1 5-5 2z M12 24l2 2 2-2" />
+                  <path d="M4 19v-5a10 10 0 0 1 19-4l2 5H14v6H8z M18 10h2" />
                 ) : i === 1 ? (
                   <>
                     <rect x="4.5" y="3" width="19" height="22" rx="4" />
